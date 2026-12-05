@@ -7,7 +7,7 @@ export const lightTheme = createTheme({
             main: '#1D9BF0'
         },
         background: {
-            default: '#FFFFFF',
+            default: '#F2F2F2',
             paper: '#F7F9FA'
         },
         text: {
