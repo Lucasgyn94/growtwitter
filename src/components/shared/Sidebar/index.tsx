@@ -37,7 +37,11 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
             component="aside"
             sx={{
                 width: 285,
-                minHeight: '100vh',
+                height: '100vh',
+                position: 'sticky',
+                top: 0,
+                alignSelf: 'flex-start',
+                flexShrink: 0,
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
@@ -46,6 +50,7 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
                 borderColor: 'divider',
                 px: 2,
                 py: 2,
+                overflowY: 'auto',
             }}
         >
             <Box>
