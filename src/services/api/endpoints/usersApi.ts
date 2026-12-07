@@ -38,6 +38,12 @@ interface UserResponse {
     data: UserProfile;
 }
 
+interface UsersResponse {
+    success: boolean;
+    message: string;
+    data: FollowUser[];
+}
+
 interface FollowersResponse {
     success: boolean;
     message: string;
@@ -57,6 +63,12 @@ interface FollowUserRequest {
 
 export const usersApi = api.injectEndpoints({
     endpoints: (builder) => ({
+
+        getUsers: builder.query<FollowUser[], void>({
+            query: () => "/users",
+            transformResponse: (response: UsersResponse) => response.data,
+        }),
+
         getUser: builder.query<UserProfile, string>({
             query: (userId) => `/users/${userId}`,
             transformResponse: (response: UserResponse) => response.data,
@@ -101,6 +113,7 @@ export const usersApi = api.injectEndpoints({
 
 
 export const {
+    useGetUsersQuery,
     useGetUserQuery,
     useGetFollowersQuery,
     useFollowUserMutation,

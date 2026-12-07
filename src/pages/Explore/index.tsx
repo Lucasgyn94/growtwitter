@@ -1,7 +1,257 @@
+
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+import {
+    Alert,
+    Avatar,
+    Box,
+    Button,
+    Card,
+    CardContent,
+    CircularProgress,
+    InputAdornment,
+    Stack,
+    TextField,
+    Typography,
+} from "@mui/material";
+
+import SearchIcon from "@mui/icons-material/Search";
+
+import { useAppSelector } from "../../app/store/hooks";
+import {
+    useFollowUserMutation,
+    useGetFollowersQuery,
+    useGetUsersQuery,
+    useUnfollowUserMutation,
+} from "../../services/api/endpoints/usersApi";
+
 export const Explore = () => {
+    const navigate = useNavigate();
+
+    const authUser = useAppSelector((state) => state.auth.user);
+
+    const [search, setSearch] = useState("");
+    const [actionError, setActionError] = useState<string | null>(null);
+
+    const {
+        data: users,
+        isLoading: isUsersLoading,
+        isError: isUsersError,
+    } = useGetUsersQuery();
+
+    const {
+        data: followersData,
+        isLoading: isFollowersLoading,
+    } = useGetFollowersQuery();
+
+    const [followUser, { isLoading: isFollowingLoading }] =
+        useFollowUserMutation();
+
+    const [unfollowUser, { isLoading: isUnfollowingLoading }] =
+        useUnfollowUserMutation();
+
+    const isActionLoading = isFollowingLoading || isUnfollowingLoading;
+
+    const filteredUsers = useMemo(() => {
+        if (!users) {
+            return [];
+        }
+
+        const normalizedSearch = search.trim().toLowerCase();
+        const normalizedUsernameSearch = normalizedSearch.replace(/^@+/, "")
+
+        return users.filter((user) => {
+            const isNotCurrentUser = user.id !== authUser?.id;
+
+            const matchesSearch =
+                user.name.toLowerCase().includes(normalizedSearch) ||
+                user.username.toLowerCase().includes(normalizedUsernameSearch);
+
+            return isNotCurrentUser && matchesSearch;
+        });
+    }, [users, search, authUser?.id]);
+
+    const handleFollowToggle = async (userId: string) => {
+        if (!authUser?.id) {
+            return;
+        }
+
+        setActionError(null);
+
+        const isFollowing =
+            followersData?.followings.some((user) => user.id === userId) ??
+            false;
+
+        try {
+            if (isFollowing) {
+                await unfollowUser({
+                    userId,
+                    currentUserId: authUser.id,
+                }).unwrap();
+            } else {
+                await followUser({
+                    userId,
+                    currentUserId: authUser.id,
+                }).unwrap();
+            }
+        } catch {
+            setActionError(
+                "Não foi possível atualizar o relacionamento. Tente novamente.",
+            );
+        }
+    };
+
+    if (isUsersLoading || isFollowersLoading) {
+        return (
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    py: 5,
+                }}
+            >
+                <CircularProgress />
+            </Box>
+        );
+    }
+
+    if (isUsersError) {
+        return (
+            <Alert severity="error" sx={{ m: 2 }}>
+                Não foi possível carregar os usuários. Tente novamente.
+            </Alert>
+        );
+    }
+
     return (
-        <>
-            <h1>Explore</h1>
-        </>
-    )
-}
+        <Stack spacing={3} sx={{ p: 3 }}>
+            <Box>
+                <Typography variant="h5" sx={{fontWeight: "bold"}}>
+                    Explorar
+                </Typography>
+
+                <Typography color="text.secondary">
+                    Descubra pessoas e encontre novos perfis.
+                </Typography>
+            </Box>
+
+            <TextField
+                fullWidth
+                placeholder="Buscar por nome ou username"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                slotProps={{
+                    input: {
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <SearchIcon color="action" />
+                            </InputAdornment>
+                        ),
+                    },
+                }}
+            />
+
+            {actionError && (
+                <Alert
+                    severity="error"
+                    onClose={() => setActionError(null)}
+                >
+                    {actionError}
+                </Alert>
+            )}
+
+            {filteredUsers.length === 0 ? (
+                <Alert severity="info">
+                    Nenhum usuário encontrado.
+                </Alert>
+            ) : (
+                <Stack spacing={2}>
+                    {filteredUsers.map((user) => {
+                        const isFollowing =
+                            followersData?.followings.some(
+                                (following) => following.id === user.id,
+                            ) ?? false;
+
+                        return (
+                            <Card key={user.id} variant="outlined">
+                                <CardContent>
+                                    <Stack
+                                        direction="row"
+                                        sx={{alignItems: "center"}}
+                                        spacing={2}
+                                    >
+                                        <Avatar
+                                            src={user.imageUrl ?? undefined}
+                                            alt={user.name}
+                                            sx={{
+                                                width: 52,
+                                                height: 52,
+                                            }}
+                                        >
+                                            {user.name.charAt(0).toUpperCase()}
+                                        </Avatar>
+
+                                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                                            <Typography
+                                                sx={{fontWeight: "bold"}}
+                                                noWrap
+                                            >
+                                                {user.name}
+                                            </Typography>
+
+                                            <Typography
+                                                variant="body2"
+                                                color="text.secondary"
+                                                noWrap
+                                            >
+                                                @{user.username}
+                                            </Typography>
+                                        </Box>
+
+                                        <Stack
+                                            direction={{
+                                                xs: "column",
+                                                sm: "row",
+                                            }}
+                                            spacing={1}
+                                        >
+                                            <Button
+                                                variant="outlined"
+                                                size="small"
+                                                onClick={() =>
+                                                    navigate(
+                                                        `/profile/${user.id}`,
+                                                    )
+                                                }
+                                            >
+                                                Perfil
+                                            </Button>
+
+                                            <Button
+                                                variant={
+                                                    isFollowing
+                                                        ? "outlined"
+                                                        : "contained"
+                                                }
+                                                size="small"
+                                                disabled={isActionLoading}
+                                                onClick={() =>
+                                                    handleFollowToggle(user.id)
+                                                }
+                                            >
+                                                {isFollowing
+                                                    ? "Seguindo"
+                                                    : "Seguir"}
+                                            </Button>
+                                        </Stack>
+                                    </Stack>
+                                </CardContent>
+                            </Card>
+                        );
+                    })}
+                </Stack>
+            )}
+        </Stack>
+    );
+};
