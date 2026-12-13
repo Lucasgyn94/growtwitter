@@ -1,10 +1,14 @@
+import { Box, Button, Stack, Tooltip, Typography } from "@mui/material";
+import {
+    HomeOutlined,
+    PersonOutlined,
+    Tag,
+    EditOutlined,
+} from "@mui/icons-material";
+import { NavLink } from "react-router-dom";
 
-import { Box, Button, Stack, Typography } from '@mui/material';
-import { HomeOutlined, PersonOutlined, Tag } from '@mui/icons-material';
-import { NavLink } from 'react-router-dom';
-
-import { useAppSelector } from '../../../app/store/hooks';
-import { SidebarAccount } from './SidebarAccount';
+import { useAppSelector } from "../../../app/store/hooks";
+import { SidebarAccount } from "./SidebarAccount";
 
 interface SidebarProps {
     onLogout: () => void;
@@ -16,18 +20,18 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
 
     const navigationItems = [
         {
-            label: 'Página Inicial',
-            path: '/',
+            label: "Página Inicial",
+            path: "/",
             icon: <HomeOutlined />,
         },
         {
-            label: 'Explorar',
-            path: '/explore',
+            label: "Explorar",
+            path: "/explore",
             icon: <Tag />,
         },
         {
-            label: 'Perfil',
-            path: user ? `/profile/${user.id}` : '/',
+            label: "Perfil",
+            path: user ? `/profile/${user.id}` : "/",
             icon: <PersonOutlined />,
         },
     ];
@@ -36,21 +40,33 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
         <Box
             component="aside"
             sx={{
-                width: 285,
-                height: '100vh',
-                position: 'sticky',
+                width: {
+                    xs: 0,
+                    sm: 72,
+                    md: 220,
+                    lg: 250,
+                },
+                height: "100vh",
+                position: "sticky",
                 top: 0,
-                alignSelf: 'flex-start',
+                alignSelf: "flex-start",
                 flexShrink: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                boxSizing: 'border-box',
+                display: {
+                    xs: "none",
+                    sm: "flex",
+                },
+                flexDirection: "column",
+                justifyContent: "space-between",
+                boxSizing: "border-box",
                 borderRight: 1,
-                borderColor: 'divider',
-                px: 2,
+                borderColor: "divider",
+                px: {
+                    sm: 1,
+                    md: 1.5,
+                    lg: 2,
+                },
                 py: 2,
-                overflowY: 'auto',
+                overflowY: "auto",
             }}
         >
             <Box>
@@ -58,13 +74,51 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
                 <Typography
                     variant="h6"
                     sx={{
-                        fontWeight: 'bold',
-                        marginBottom: 2,
+                        fontWeight: "bold",
+                        mb: 2,
+                        textAlign: {
+                            sm: "center",
+                            md: "left",
+                        },
                     }}
                 >
-                    grow
-                    <Box component="span" sx={{ color: 'primary.main' }}>
-                        tweet
+                    <Box
+                        component="span"
+                        sx={{
+                            display: {
+                                sm: "none",
+                                md: "inline",
+                            },
+                        }}
+                    >
+                        grow
+                    </Box>
+
+                    <Box component="span" sx={{ color: "primary.main" }}>
+                        <Box
+                            component="span"
+                            sx={{
+                                display: {
+                                    sm: "none",
+                                    md: "inline",
+                                },
+                            }}
+                        >
+                            tweet
+                        </Box>
+
+                        <Box
+                            component="span"
+                            sx={{
+                                display: {
+                                    xs: "none",
+                                    sm: "inline",
+                                    md: "none",
+                                },
+                            }}
+                        >
+                            g
+                        </Box>
                     </Box>
                 </Typography>
 
@@ -75,42 +129,112 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
                     spacing={0.5}
                 >
                     {navigationItems.map((item) => (
-                        <Button
+                        <Tooltip
                             key={item.path}
-                            component={NavLink}
-                            to={item.path}
-                            end={item.path === '/'}
-                            startIcon={item.icon}
-                            sx={{
-                                justifyContent: 'flex-start',
-                                borderRadius: 5,
-                                color: 'text.primary',
-                                textTransform: 'none',
-                                fontWeight: 400,
-                                '&.active': {
-                                    fontWeight: 'bold',
-                                    backgroundColor: 'action.selected',
-                                },
-                            }}
+                            title={item.label}
+                            placement="right"
                         >
-                            {item.label}
-                        </Button>
+                            <Button
+                                component={NavLink}
+                                to={item.path}
+                                end={item.path === "/"}
+                                startIcon={item.icon}
+                                aria-label={item.label}
+                                sx={{
+                                    minWidth: {
+                                        sm: 48,
+                                        md: "auto",
+                                    },
+                                    width: {
+                                        sm: 48,
+                                        md: "100%",
+                                    },
+                                    height: 44,
+                                    mx: "auto",
+                                    justifyContent: {
+                                        sm: "center",
+                                        md: "flex-start",
+                                    },
+                                    borderRadius: 5,
+                                    color: "text.primary",
+                                    textTransform: "none",
+                                    fontWeight: 400,
+                                    "& .MuiButton-startIcon": {
+                                        mr: {
+                                            sm: 0,
+                                            md: 1,
+                                        },
+                                        ml: 0,
+                                    },
+                                    "&.active": {
+                                        fontWeight: "bold",
+                                        backgroundColor: "action.selected",
+                                    },
+                                }}
+                            >
+                                <Box
+                                    component="span"
+                                    sx={{
+                                        display: {
+                                            sm: "none",
+                                            md: "inline",
+                                        },
+                                    }}
+                                >
+                                    {item.label}
+                                </Box>
+                            </Button>
+                        </Tooltip>
                     ))}
                 </Stack>
 
                 {/* Publicação */}
-                <Button
-                    variant="contained"
-                    fullWidth
-                    onClick={onCreateTweet}
-                    sx={{
-                        mt: 2,
-                        borderRadius: 5,
-                        textTransform: 'none',
-                    }}
-                >
-                    Tweetar
-                </Button>
+                <Tooltip title="Tweetar" placement="right">
+                    <Button
+                        variant="contained"
+                        fullWidth
+                        onClick={onCreateTweet}
+                        aria-label="Criar tweet"
+                        sx={{
+                            mt: 2,
+                            minWidth: {
+                                sm: 48,
+                                md: "auto",
+                            },
+                            width: {
+                                sm: 48,
+                                md: "100%",
+                            },
+                            height: 44,
+                            borderRadius: 5,
+                            textTransform: "none",
+                            display: "flex",
+                            mx: "auto",
+                        }}
+                    >
+                        <Box
+                            component="span"
+                            sx={{
+                                display: {
+                                    sm: "none",
+                                    md: "inline",
+                                },
+                            }}
+                        >
+                            Tweetar
+                        </Box>
+
+                        <EditOutlined
+                            sx={{
+                                display: {
+                                    xs: "none",
+                                    sm: "block",
+                                    md: "none",
+                                },
+                            }}
+                        />
+                    </Button>
+                </Tooltip>
             </Box>
 
             {/* Perfil e opções de conta */}

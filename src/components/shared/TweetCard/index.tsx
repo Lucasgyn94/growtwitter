@@ -128,9 +128,9 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                         sx={{
                             display: 'flex',
                             alignItems: 'center',
-                            justifyContent: 'space-between',
-                            maxWidth: 400,
-                            mt: 1
+                            justifyContent: 'flex-start',
+                            gap: { xs: 4    , sm: 6 },
+                            mt: 1,
                         }}
                     >
                         {/* Respostas */}

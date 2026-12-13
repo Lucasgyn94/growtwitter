@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import type { MouseEvent } from 'react';
+
+import { useState } from "react";
+import type { MouseEvent } from "react";
 
 import {
     Avatar,
@@ -10,16 +11,16 @@ import {
     Stack,
     Tooltip,
     Typography,
-} from '@mui/material';
+} from "@mui/material";
 
 import {
     DarkModeOutlined,
     LightModeOutlined,
     MoreHoriz,
-} from '@mui/icons-material';
+} from "@mui/icons-material";
 
-import { useAppSelector } from '../../../app/store/hooks';
-import { useAppTheme } from '../../../app/providers/useAppTheme';
+import { useAppSelector } from "../../../app/store/hooks";
+import { useAppTheme } from "../../../app/providers/useAppTheme";
 
 interface SidebarAccountProps {
     onLogout: () => void;
@@ -44,30 +45,58 @@ export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
         onLogout();
     };
 
-    const themeLabel = mode === 'dark'
-        ? 'Ativar tema claro'
-        : 'Ativar tema escuro';
+    const themeLabel =
+        mode === "dark" ? "Ativar tema claro" : "Ativar tema escuro";
 
     return (
         <Stack
-            direction="row"
-            spacing={0.5}
+            direction={{
+                sm: "column",
+                md: "row",
+            }}
+            spacing={{
+                sm: 1,
+                md: 0.5,
+            }}
             sx={{
-                alignItems: 'center',
+                alignItems: "center",
+                justifyContent: {
+                    sm: "center",
+                    md: "flex-start",
+                },
                 minWidth: 0,
             }}
         >
             <Avatar
                 src={user?.imageUrl ?? undefined}
-                alt={user?.name ?? 'Usuário'}
+                alt={user?.name ?? "Usuário"}
+                sx={{
+                    width: {
+                        sm: 36,
+                        md: 40,
+                    },
+                    height: {
+                        sm: 36,
+                        md: 40,
+                    },
+                }}
             >
                 {user?.name?.charAt(0)}
             </Avatar>
 
-            <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Box
+                sx={{
+                    flex: 1,
+                    minWidth: 0,
+                    display: {
+                        sm: "none",
+                        md: "block",
+                    },
+                }}
+            >
                 <Typography
                     variant="body2"
-                    sx={{ fontWeight: 'bold' }}
+                    sx={{ fontWeight: "bold" }}
                     noWrap
                 >
                     {user?.name}
@@ -75,27 +104,28 @@ export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
 
                 <Typography
                     variant="caption"
-                    sx={{ color: 'text.secondary' }}
+                    sx={{ color: "text.secondary" }}
                     noWrap
                 >
                     @{user?.username}
                 </Typography>
             </Box>
 
-            <Tooltip title={themeLabel}>
+            <Tooltip title={themeLabel} placement="right">
                 <IconButton
                     onClick={toggleColorMode}
                     aria-label={themeLabel}
                     size="small"
                 >
-                    {mode === 'dark'
-                        ? <LightModeOutlined />
-                        : <DarkModeOutlined />
-                    }
+                    {mode === "dark" ? (
+                        <LightModeOutlined />
+                    ) : (
+                        <DarkModeOutlined />
+                    )}
                 </IconButton>
             </Tooltip>
 
-            <Tooltip title="Opções de conta">
+            <Tooltip title="Opções de conta" placement="right">
                 <IconButton
                     onClick={handleOpenMenu}
                     aria-label="Opções de conta"
@@ -112,9 +142,7 @@ export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
                 open={Boolean(menuAnchor)}
                 onClose={handleCloseMenu}
             >
-                <MenuItem
-                    onClick={handleLogout}
-                >
+                <MenuItem onClick={handleLogout}>
                     Sair
                 </MenuItem>
             </Menu>

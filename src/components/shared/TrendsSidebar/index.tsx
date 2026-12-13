@@ -1,26 +1,26 @@
 
-import { Box, Stack, Typography, Link } from '@mui/material';
+import { Box, Stack, Typography, Link } from "@mui/material";
 
 const trends = [
     {
-        category: 'Esportes · Há 45 min',
-        title: 'Assunto sobre esportes',
+        category: "Esportes · Há 45 min",
+        title: "Assunto sobre esportes",
     },
     {
-        category: 'Assunto do Momento em Brasil',
-        title: 'Assunto do Momento',
+        category: "Assunto do Momento em Brasil",
+        title: "Assunto do Momento",
     },
     {
-        category: 'Música · Assunto do Momento',
-        title: 'Assunto sobre Música',
+        category: "Música · Assunto do Momento",
+        title: "Assunto sobre Música",
     },
     {
-        category: 'Cinema · Assunto do Momento',
-        title: 'Assunto sobre Filmes e Cinema',
+        category: "Cinema · Assunto do Momento",
+        title: "Assunto sobre Filmes e Cinema",
     },
     {
-        category: 'Entretenimento · Assunto do Momento',
-        title: 'Assunto sobre Entretenimento',
+        category: "Entretenimento · Assunto do Momento",
+        title: "Assunto sobre Entretenimento",
     },
 ];
 
@@ -29,20 +29,21 @@ export const TrendsSidebar = () => {
         <Box
             component="aside"
             sx={{
-                width: 285,
+                width: "100%",
                 p: 2,
+                boxSizing: "border-box",
             }}
         >
             <Box
                 sx={{
-                    backgroundColor: 'action.hover',
+                    backgroundColor: "action.hover",
                     borderRadius: 3,
                     p: 2,
                 }}
             >
                 <Typography
                     variant="subtitle1"
-                    sx={{ marginBottom: 2, fontWeight : "bold" }}
+                    sx={{ marginBottom: 2, fontWeight: "bold" }}
                 >
                     O que está acontecendo?
                 </Typography>
@@ -53,8 +54,8 @@ export const TrendsSidebar = () => {
                             <Typography
                                 variant="caption"
                                 sx={{
-                                    color : "text.secondary",
-                                    display : "block"
+                                    color: "text.secondary",
+                                    display: "block",
                                 }}
                             >
                                 {trend.category}
@@ -75,8 +76,8 @@ export const TrendsSidebar = () => {
                     underline="hover"
                     sx={{
                         mt: 2,
-                        fontSize: '0.8rem',
-                        color: 'primary.main',
+                        fontSize: "0.8rem",
+                        color: "primary.main",
                     }}
                 >
                     Mostrar mais

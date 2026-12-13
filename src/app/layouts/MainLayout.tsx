@@ -1,15 +1,19 @@
-import { Outlet, useNavigate } from "react-router-dom"
-import { useAppDispatch } from "../store/hooks"
-import { logout } from "../store/slices/authSlice";
-import { api } from '../../services/api/api';
+
+import { useState } from "react";
+import { Outlet, useNavigate } from "react-router-dom";
 import { Box } from "@mui/material";
+
+import { useAppDispatch } from "../store/hooks";
+import { logout } from "../store/slices/authSlice";
+import { api } from "../../services/api/api";
+
 import { Sidebar } from "../../components/shared/Sidebar";
 import { TrendsSidebar } from "../../components/shared/TrendsSidebar";
-import { useState } from "react";
 import { TweetComposerDialog } from "../../components/shared/TweetComposerDialog";
+import { MobileBottomNavigation } from "../../components/shared/MobileBottomNavigation";
 
 export const MainLayout = () => {
-    const [ isTweetDialogOpen, setIsTweetDialogOpen ] = useState(false);
+    const [isTweetDialogOpen, setIsTweetDialogOpen] = useState(false);
 
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
@@ -17,33 +21,89 @@ export const MainLayout = () => {
     const handleLogout = () => {
         dispatch(logout());
         dispatch(api.util.resetApiState());
-        navigate('/login', {replace: true});
-    }
+        navigate("/login", { replace: true });
+    };
 
     const handleOpenTweetDialog = () => {
         setIsTweetDialogOpen(true);
-    }
+    };
 
     const handleCloseTweetDialog = () => {
         setIsTweetDialogOpen(false);
-    }
+    };
 
     return (
-        <Box sx={{ display: 'flex', minHeight: '100vh' }}>
-            <Sidebar
-                onLogout={handleLogout}
+        <Box
+            sx={{
+                width: "100%",
+                minHeight: "100vh",
+                overflowX: "clip",
+            }}
+        >
+            <Box
+                sx={{
+                    display: "flex",
+                    width: "100%",
+                    maxWidth: {
+                        xs: "100%",
+                        xl: 1600,
+                    },
+                    minHeight: "100vh",
+                    mx: "auto",
+                    justifyContent: "center",
+                }}
+            >
+                <Sidebar
+                    onLogout={handleLogout}
+                    onCreateTweet={handleOpenTweetDialog}
+                />
+
+                <Box
+                    component="main"
+                    sx={{
+                        flex: 1,
+                        minWidth: 0,
+                        maxWidth: {
+                            xs: 600,
+                            xl: 850,
+                        },
+                        borderRight: 1,
+                        borderColor: "divider",
+                        pb: {
+                            xs: "calc(64px + env(safe-area-inset-bottom))",
+                            sm: 0,
+                        },
+                    }}
+                >
+                    <Outlet />
+                </Box>
+
+                <Box
+                    component="aside"
+                    sx={{
+                        display: {
+                            xs: "none",
+                            lg: "block",
+                        },
+                        width: {
+                            xs: 300,
+                            xl: 320,
+                        },
+                        flexShrink: 0,
+                    }}
+                >
+                    <TrendsSidebar />
+                </Box>
+            </Box>
+
+            <MobileBottomNavigation
                 onCreateTweet={handleOpenTweetDialog}
             />
 
-            <Box component="main" sx={{ flex: 1, minWidth: 0 }}>
-                <Outlet />
-            </Box>
-
-            <TrendsSidebar />
-
             <TweetComposerDialog
                 open={isTweetDialogOpen}
-                onClose={handleCloseTweetDialog}/>
+                onClose={handleCloseTweetDialog}
+            />
         </Box>
-    )
-}
+    );
+};

@@ -59,14 +59,16 @@ export const Explore = () => {
         }
 
         const normalizedSearch = search.trim().toLowerCase();
-        const normalizedUsernameSearch = normalizedSearch.replace(/^@+/, "")
+        const normalizedUsernameSearch = normalizedSearch.replace(/^@+/, "");
 
         return users.filter((user) => {
             const isNotCurrentUser = user.id !== authUser?.id;
 
             const matchesSearch =
                 user.name.toLowerCase().includes(normalizedSearch) ||
-                user.username.toLowerCase().includes(normalizedUsernameSearch);
+                user.username.toLowerCase().includes(
+                    normalizedUsernameSearch,
+                );
 
             return isNotCurrentUser && matchesSearch;
         });
@@ -125,9 +127,16 @@ export const Explore = () => {
     }
 
     return (
-        <Stack spacing={3} sx={{ p: 3 }}>
+        <Stack
+            spacing={{ xs: 2, sm: 3 }}
+            sx={{
+                p: { xs: 2, sm: 3 },
+                width: "100%",
+                boxSizing: "border-box",
+            }}
+        >
             <Box>
-                <Typography variant="h5" sx={{fontWeight: "bold"}}>
+                <Typography variant="h5" sx={{ fontWeight: "bold" }}>
                     Explorar
                 </Typography>
 
@@ -138,6 +147,7 @@ export const Explore = () => {
 
             <TextField
                 fullWidth
+                size="small"
                 placeholder="Buscar por nome ou username"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
@@ -174,47 +184,85 @@ export const Explore = () => {
                             ) ?? false;
 
                         return (
-                            <Card key={user.id} variant="outlined">
-                                <CardContent>
+                            <Card
+                                key={user.id}
+                                variant="outlined"
+                                sx={{ width: "100%" }}
+                            >
+                                <CardContent
+                                    sx={{
+                                        p: { xs: 1.5, sm: 2 },
+                                        "&:last-child": {
+                                            pb: { xs: 1.5, sm: 2 },
+                                        },
+                                    }}
+                                >
                                     <Stack
-                                        direction="row"
-                                        sx={{alignItems: "center"}}
+                                        direction={{
+                                            xs: "column",
+                                            sm: "row",
+                                        }}
                                         spacing={2}
+                                        sx={{
+                                            alignItems: {
+                                                xs: "stretch",
+                                                sm: "center",
+                                            },
+                                        }}
                                     >
-                                        <Avatar
-                                            src={user.imageUrl ?? undefined}
-                                            alt={user.name}
+                                        <Stack
+                                            direction="row"
+                                            spacing={2}
                                             sx={{
-                                                width: 52,
-                                                height: 52,
+                                                alignItems: "center",
+                                                minWidth: 0,
+                                                flex: 1,
                                             }}
                                         >
-                                            {user.name.charAt(0).toUpperCase()}
-                                        </Avatar>
-
-                                        <Box sx={{ flex: 1, minWidth: 0 }}>
-                                            <Typography
-                                                sx={{fontWeight: "bold"}}
-                                                noWrap
+                                            <Avatar
+                                                src={user.imageUrl ?? undefined}
+                                                alt={user.name}
+                                                sx={{
+                                                    width: 52,
+                                                    height: 52,
+                                                    flexShrink: 0,
+                                                }}
                                             >
-                                                {user.name}
-                                            </Typography>
+                                                {user.name
+                                                    .charAt(0)
+                                                    .toUpperCase()}
+                                            </Avatar>
 
-                                            <Typography
-                                                variant="body2"
-                                                color="text.secondary"
-                                                noWrap
-                                            >
-                                                @{user.username}
-                                            </Typography>
-                                        </Box>
+                                            <Box sx={{ flex: 1, minWidth: 0 }}>
+                                                <Typography
+                                                    sx={{
+                                                        fontWeight: "bold",
+                                                    }}
+                                                    noWrap
+                                                >
+                                                    {user.name}
+                                                </Typography>
+
+                                                <Typography
+                                                    variant="body2"
+                                                    color="text.secondary"
+                                                    noWrap
+                                                >
+                                                    @{user.username}
+                                                </Typography>
+                                            </Box>
+                                        </Stack>
 
                                         <Stack
-                                            direction={{
-                                                xs: "column",
-                                                sm: "row",
-                                            }}
+                                            direction="row"
                                             spacing={1}
+                                            sx={{
+                                                width: {
+                                                    xs: "100%",
+                                                    sm: "auto",
+                                                },
+                                                justifyContent: "flex-end",
+                                            }}
                                         >
                                             <Button
                                                 variant="outlined"
