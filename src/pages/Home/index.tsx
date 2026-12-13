@@ -1,46 +1,65 @@
+
+import { useState } from "react";
+import type { SyntheticEvent } from "react";
+
 import {
     Alert,
     Box,
     CircularProgress,
     Tab,
     Tabs,
-    Typography
+    Typography,
 } from "@mui/material";
 
-import { useState } from "react";
-import type { SyntheticEvent } from "react";
-
-import { useGetFeedQuery } from "../../services/api/endpoints/tweetsApi";
+import { useGetFeedQuery, useGetForYouFeedQuery } from "../../services/api/endpoints/tweetsApi";
 import TweetCard from "../../components/shared/TweetCard";
 
 const Home = () => {
     const [activeTab, setActiveTab] = useState(0);
 
-    const { data, isLoading, isError } = useGetFeedQuery();
+    const {
+        data: forYouTweets,
+        isLoading: isForYouLoading,
+        isError: isForYouError,
+    } = useGetForYouFeedQuery(undefined, {
+        skip: activeTab !== 0,
+    });
+
+    const {
+        data: followingData,
+        isLoading: isFollowingLoading,
+        isError: isFollowingError,
+    } = useGetFeedQuery(undefined, {
+        skip: activeTab !== 1,
+    });
 
     const handleTabChange = (_event: SyntheticEvent, newValue: number) => {
         setActiveTab(newValue);
     };
 
+    const tweets = activeTab === 0
+        ? forYouTweets
+        : followingData?.data;
+
+    const isLoading = activeTab === 0
+        ? isForYouLoading
+        : isFollowingLoading;
+
+    const isError = activeTab === 0
+        ? isForYouError
+        : isFollowingError;
+
     return (
         <Box>
-            {/* Cabeçalho */}
-            <Box
-                sx={{
-                    padding: 2
-                }}
-            >
+            <Box sx={{ p: 2 }}>
                 <Typography
                     variant="h5"
-                    sx={{
-                        fontWeight: "bold"
-                    }}
+                    sx={{ fontWeight: "bold" }}
                 >
                     Home
                 </Typography>
             </Box>
 
-            {/* Abas */}
             <Tabs
                 value={activeTab}
                 onChange={handleTabChange}
@@ -50,14 +69,13 @@ const Home = () => {
                 <Tab label="Seguindo" />
             </Tabs>
 
-            {/* Feed */}
             <Box>
                 {isLoading && (
                     <Box
                         sx={{
-                            display: 'flex',
-                            justifyContent: 'center',
-                            padding: 4
+                            display: "flex",
+                            justifyContent: "center",
+                            py: 4,
                         }}
                     >
                         <CircularProgress />
@@ -65,37 +83,23 @@ const Home = () => {
                 )}
 
                 {isError && (
-                    <Alert
-                        severity="error"
-                        sx={{
-                            m: 2
-                        }}
-                    >
+                    <Alert severity="error" sx={{ m: 2 }}>
                         Não foi possível carregar os tweets. Tente novamente.
                     </Alert>
                 )}
 
-                {!isLoading &&
-                    !isError &&
-                    data?.data.length === 0 && (
-                        <Alert
-                            severity="info"
-                            sx={{
-                                m: 2
-                            }}
-                        >
-                            Nenhum tweet encontrado.
-                        </Alert>
-                    )}
+                {!isLoading && !isError && tweets?.length === 0 && (
+                    <Alert severity="info" sx={{ m: 2 }}>
+                        Nenhum tweet encontrado.
+                    </Alert>
+                )}
 
-                {!isLoading &&
-                    !isError &&
-                    data?.data.map((tweet) => (
-                        <TweetCard
-                            key={tweet.id}
-                            tweet={tweet}
-                        />
-                    ))}
+                {!isLoading && !isError && tweets?.map((tweet) => (
+                    <TweetCard
+                        key={tweet.id}
+                        tweet={tweet}
+                    />
+                ))}
             </Box>
         </Box>
     );

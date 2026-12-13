@@ -1,4 +1,5 @@
-import { api } from '../api';
+
+import { api } from "../api";
 
 export interface TweetAuthor {
     id: string;
@@ -76,7 +77,13 @@ export interface CreateReplyResponse {
         type: "REPLY";
         createdAt: string;
         updatedAt: string;
-    }
+    };
+}
+
+interface UsersResponse {
+    success: boolean;
+    message: string;
+    data: TweetAuthor[];
 }
 
 export const tweetsApi = api.injectEndpoints({
@@ -85,41 +92,80 @@ export const tweetsApi = api.injectEndpoints({
             query: (tweet) => ({
                 url: "/tweets",
                 method: "POST",
-                body: tweet
+                body: tweet,
             }),
-            invalidatesTags: ["Feed"]
+            invalidatesTags: ["Feed"],
         }),
 
         likeTweet: builder.mutation<void, LikeTweetRequest>({
             query: ({ tweetId }) => ({
                 url: "/likes",
                 method: "POST",
-                body: { tweetId }
+                body: { tweetId },
             }),
-            invalidatesTags: ["Feed"]
+            invalidatesTags: ["Feed"],
         }),
 
         unlikeTweet: builder.mutation<void, LikeTweetRequest>({
             query: ({ tweetId }) => ({
                 url: "/likes",
                 method: "DELETE",
-                body: { tweetId }
+                body: { tweetId },
             }),
-            invalidatesTags: ["Feed"]
+            invalidatesTags: ["Feed"],
         }),
 
         createReply: builder.mutation<CreateReplyResponse, CreateReplyRequest>({
             query: (reply) => ({
                 url: "/replies",
                 method: "POST",
-                body: reply
+                body: reply,
             }),
-            invalidatesTags: ["Feed"]
+            invalidatesTags: ["Feed"],
         }),
 
+        // Feed de usuários seguidos
         getFeed: builder.query<FeedResponse, void>({
             query: () => "/feed",
-            providesTags: ["Feed"]
+            providesTags: ["Feed"],
+        }),
+
+        // Feed geral: tweets de todos os usuários
+        getForYouFeed: builder.query<Tweet[], void>({
+            async queryFn(_arg, _queryApi, _extraOptions, fetchWithBQ) {
+                const usersResult = await fetchWithBQ("/users");
+
+                if (usersResult.error) {
+                    return { error: usersResult.error };
+                }
+
+                const users = (usersResult.data as UsersResponse).data;
+
+                const tweets: Tweet[] = [];
+
+                for (const user of users) {
+                    const result = await fetchWithBQ(
+                        `/users/${user.id}/tweets`,
+                    );
+
+                    if (result.error) {
+                        return { error: result.error };
+                    }
+
+                    const response = result.data as FeedResponse;
+
+                    tweets.push(...response.data);
+                }
+
+                tweets.sort(
+                    (a, b) =>
+                        new Date(b.createdAt).getTime() -
+                        new Date(a.createdAt).getTime(),
+                );
+
+                return { data: tweets };
+            },
+            providesTags: ["Feed"],
         }),
     }),
 });
@@ -129,5 +175,6 @@ export const {
     useCreateReplyMutation,
     useLikeTweetMutation,
     useUnlikeTweetMutation,
-    useGetFeedQuery
+    useGetFeedQuery,
+    useGetForYouFeedQuery,
 } = tweetsApi;
