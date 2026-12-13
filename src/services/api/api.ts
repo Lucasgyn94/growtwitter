@@ -5,7 +5,7 @@ export const api = createApi({
     reducerPath: 'api',
 
     baseQuery: fetchBaseQuery({
-        baseUrl: 'https://growtwitter-api-dny6.onrender.com',
+        baseUrl: import.meta.env.VITE_API_URL,
 
         prepareHeaders: (headers, { getState }) => {
             const token = (getState() as RootState).auth.token;
