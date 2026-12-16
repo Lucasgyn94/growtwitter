@@ -1,32 +1,28 @@
-
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-
-import { loginSchema } from '../../features/auth/schemas/loginSchema';
-import type { LoginFormData } from '../../features/auth/schemas/loginSchema';
 
 import {
     Alert,
     Box,
     Button,
     TextField,
-    Typography
+    Typography,
 } from '@mui/material';
+
+import { loginSchema } from '../../features/auth/schemas/loginSchema';
+import type { LoginFormData } from '../../features/auth/schemas/loginSchema';
 
 import { useLoginMutation } from '../../services/api/endpoints/authApi';
 
 import { useAppDispatch } from '../../app/store/hooks';
 import { setCredentials } from '../../app/store/slices/authSlice';
 
-import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
-
 export const Login = () => {
-
     const [loginError, setLoginError] = useState<string | null>(null);
 
     const navigate = useNavigate();
-
     const dispatch = useAppDispatch();
 
     const [login, { isLoading }] = useLoginMutation();
@@ -41,6 +37,7 @@ export const Login = () => {
 
     const onSubmit = async (data: LoginFormData) => {
         setLoginError(null);
+
         try {
             const response = await login(data).unwrap();
 
@@ -50,10 +47,13 @@ export const Login = () => {
                     user: response.data.authUser,
                 })
             );
+
             navigate('/');
         } catch (error) {
             console.error('Erro ao realizar login', error);
-            setLoginError('Não foi possível realizar o login. Verifique suas credenciais.');
+            setLoginError(
+                'Não foi possível realizar o login. Verifique suas credenciais.'
+            );
         }
     };
 
@@ -65,12 +65,14 @@ export const Login = () => {
                 justifyContent: 'center',
                 alignItems: 'center',
                 backgroundColor: 'background.default',
-                padding: 2,
+                padding: {
+                    xs: 1.5,
+                    sm: 2,
+                },
             }}
         >
             {/* Cartão principal */}
             <Box
-
                 sx={{
                     width: '100%',
                     maxWidth: '1000px',
@@ -95,10 +97,14 @@ export const Login = () => {
                         minWidth: 0,
                         backgroundColor: 'primary.main',
                         padding: {
-                            xs: 3,
+                            xs: 2,
+                            sm: 3,
                             md: 4,
                         },
-                        display: 'flex',
+                        display: {
+                            xs: "none",
+                            sm: "flex"
+                        },
                         flexDirection: 'column',
                         justifyContent: 'center',
                         color: '#FFFFFF',
@@ -106,7 +112,13 @@ export const Login = () => {
                 >
                     <Typography
                         variant="h4"
-                        sx={{ fontWeight: 'bold' }}
+                        sx={{
+                            fontWeight: 'bold',
+                            fontSize: {
+                                xs: '1.75rem',
+                                sm: '2.125rem',
+                            },
+                        }}
                         gutterBottom
                     >
                         Growtwitter
@@ -120,7 +132,16 @@ export const Login = () => {
                         Trabalho final do bloco intermediário
                     </Typography>
 
-                    <Typography variant="body1">
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            fontSize: {
+                                xs: '0.875rem',
+                                md: '1rem',
+                            },
+                            lineHeight: 1.6,
+                        }}
+                    >
                         O Growtwitter é a plataforma definitiva para todos
                         os apaixonados por redes sociais que buscam uma
                         experiência familiar e poderosa, semelhante ao
@@ -140,13 +161,17 @@ export const Login = () => {
                         flex: 1,
                         minWidth: 0,
                         padding: {
-                            xs: 3,
+                            xs: 2,
+                            sm: 3,
                             md: 4,
                         },
                         display: 'flex',
                         flexDirection: 'column',
                         justifyContent: 'center',
-                        gap: 2,
+                        gap: {
+                            xs: 1.5,
+                            sm: 2,
+                        },
                     }}
                 >
                     <Typography
@@ -155,13 +180,18 @@ export const Login = () => {
                             color: 'text.primary',
                             fontWeight: 'bold',
                             textAlign: 'center',
+                            fontSize: {
+                                xs: '1.125rem',
+                                sm: '1.5rem',
+                            },
                         }}
                         gutterBottom
                     >
                         Entrar no Growtwitter
                     </Typography>
+
                     {loginError && (
-                        <Alert severity='error'>
+                        <Alert severity="error">
                             {loginError}
                         </Alert>
                     )}
@@ -192,6 +222,10 @@ export const Login = () => {
                         variant="contained"
                         fullWidth
                         disabled={isLoading}
+                        sx={{
+                            minHeight: 48,
+                            fontWeight: 600,
+                        }}
                     >
                         {isLoading ? 'Entrando...' : 'Entrar'}
                     </Button>
