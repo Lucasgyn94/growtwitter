@@ -13,11 +13,9 @@ import {
     Typography,
 } from "@mui/material";
 
-import {
-    DarkModeOutlined,
-    LightModeOutlined,
-    MoreHoriz,
-} from "@mui/icons-material";
+import DarkModeOutlined from "@mui/icons-material/DarkModeOutlined";
+import LightModeOutlined from "@mui/icons-material/LightModeOutlined";
+import MoreHoriz from "@mui/icons-material/MoreHoriz";
 
 import { useAppSelector } from "../../../app/store/hooks";
 import { useAppTheme } from "../../../app/providers/useAppTheme";

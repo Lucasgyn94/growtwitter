@@ -1,10 +1,14 @@
-import { Box, Button, Stack, Tooltip, Typography } from "@mui/material";
-import {
-    HomeOutlined,
-    PersonOutlined,
-    Tag,
-    EditOutlined,
-} from "@mui/icons-material";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
+import Tooltip from "@mui/material/Tooltip";
+import Typography from "@mui/material/Typography";
+
+import HomeOutlined from "@mui/icons-material/HomeOutlined";
+import PersonOutlined from "@mui/icons-material/PersonOutlined";
+import Tag from "@mui/icons-material/Tag";
+import EditOutlined from "@mui/icons-material/EditOutlined";
+
 import { NavLink } from "react-router-dom";
 
 import { useAppSelector } from "../../../app/store/hooks";

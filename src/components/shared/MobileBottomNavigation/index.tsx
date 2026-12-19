@@ -7,12 +7,10 @@ import {
     Paper,
 } from "@mui/material";
 
-import {
-    HomeOutlined,
-    PersonOutlined,
-    Tag,
-    Add,
-} from "@mui/icons-material";
+import HomeOutlined from "@mui/icons-material/HomeOutlined";
+import PersonOutlined from "@mui/icons-material/PersonOutlined";
+import Tag from "@mui/icons-material/Tag";
+import Add from "@mui/icons-material/Add";
 
 import { useAppSelector } from "../../../app/store/hooks";
 
