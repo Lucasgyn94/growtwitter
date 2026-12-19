@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { Box } from "@mui/material";
 
@@ -9,8 +9,13 @@ import { api } from "../../services/api/api";
 
 import { Sidebar } from "../../components/shared/Sidebar";
 import { TrendsSidebar } from "../../components/shared/TrendsSidebar";
-import { TweetComposerDialog } from "../../components/shared/TweetComposerDialog";
 import { MobileBottomNavigation } from "../../components/shared/MobileBottomNavigation";
+
+const TweetComposerDialog = lazy(() =>
+    import("../../components/shared/TweetComposerDialog").then((module) => ({
+        default: module.TweetComposerDialog,
+    }))
+);
 
 export const MainLayout = () => {
     const [isTweetDialogOpen, setIsTweetDialogOpen] = useState(false);
@@ -100,10 +105,14 @@ export const MainLayout = () => {
                 onCreateTweet={handleOpenTweetDialog}
             />
 
-            <TweetComposerDialog
-                open={isTweetDialogOpen}
-                onClose={handleCloseTweetDialog}
-            />
+            <Suspense fallback={null}>
+                {isTweetDialogOpen && (
+                    <TweetComposerDialog
+                        open={isTweetDialogOpen}
+                        onClose={handleCloseTweetDialog}
+                    />
+                )}
+            </Suspense>
         </Box>
     );
 };

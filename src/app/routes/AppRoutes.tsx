@@ -1,23 +1,48 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom"
-import { Login } from "../../pages/Login"
-import { Profile } from "../../pages/Profile"
-import { Explore } from "../../pages/Explore"
-import Home from "../../pages/Home"
-import { MainLayout } from "../layouts/MainLayout"
-import { ProtectedRoute } from './ProtectedRoute';
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { MainLayout } from "../layouts/MainLayout";
+import { ProtectedRoute } from "./ProtectedRoute";
+
+const Login = lazy(() =>
+    import("../../pages/Login").then((module) => ({
+        default: module.Login,
+    }))
+);
+
+const Profile = lazy(() =>
+    import("../../pages/Profile").then((module) => ({
+        default: module.Profile,
+    }))
+);
+
+const Explore = lazy(() =>
+    import("../../pages/Explore").then((module) => ({
+        default: module.Explore,
+    }))
+);
+
+const Home = lazy(() => import("../../pages/Home"));
 
 export const AppRoutes = () => {
     return (
         <BrowserRouter>
-            <Routes>
-                <Route path="/login" element={<Login />} />
+            <Suspense fallback={<div>Carregando...</div>}>
+                <Routes>
+                    <Route path="/login" element={<Login />} />
 
-                <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
-                    <Route path="/" element={<Home />}/>
-                    <Route path="/profile/:userId" element={<Profile />}/>
-                    <Route path="/explore" element={<Explore />} />
-                </Route>
-            </Routes>
+                    <Route
+                        element={
+                            <ProtectedRoute>
+                                <MainLayout />
+                            </ProtectedRoute>
+                        }
+                    >
+                        <Route path="/" element={<Home />} />
+                        <Route path="/profile/:userId" element={<Profile />} />
+                        <Route path="/explore" element={<Explore />} />
+                    </Route>
+                </Routes>
+            </Suspense>
         </BrowserRouter>
-    )
-}
+    );
+};

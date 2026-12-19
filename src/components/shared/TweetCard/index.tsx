@@ -1,12 +1,11 @@
-import { useState } from "react";
 
-import {
-    Avatar,
-    Box,
-    IconButton,
-    Typography,
-    Tooltip
-} from "@mui/material";
+import { lazy, Suspense, useState } from "react";
+
+import Avatar from "@mui/material/Avatar";
+import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
+import Typography from "@mui/material/Typography";
 
 import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutlined";
 import FavoriteIcon from "@mui/icons-material/Favorite";
@@ -20,7 +19,7 @@ import {
     useUnlikeTweetMutation
 } from "../../../services/api/endpoints/tweetsApi";
 
-import ReplyDialog from "../ReplyDialog";
+const ReplyDialog = lazy(() => import("../ReplyDialog"));
 
 interface TweetCardProps {
     tweet: Tweet;
@@ -129,7 +128,7 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'flex-start',
-                            gap: { xs: 4    , sm: 6 },
+                            gap: { xs: 4, sm: 6 },
                             mt: 1,
                         }}
                     >
@@ -204,11 +203,15 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
             </Box>
 
             {/* Modal de respostas */}
-            <ReplyDialog
-                tweet={tweet}
-                open={replyDialogOpen}
-                onClose={() => setReplyDialogOpen(false)}
-            />
+            <Suspense fallback={null}>
+                {replyDialogOpen && (
+                    <ReplyDialog
+                        tweet={tweet}
+                        open={replyDialogOpen}
+                        onClose={() => setReplyDialogOpen(false)}
+                    />
+                )}
+            </Suspense>
         </>
     );
 };
