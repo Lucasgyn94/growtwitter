@@ -11,11 +11,11 @@ import { store, persistor } from "./app/store";
 createRoot(document.getElementById("root")!).render(
     <StrictMode>
         <Provider store={store}>
-            <PersistGate loading={null} persistor={persistor}>
-                <AppThemeProvider>
+            <AppThemeProvider>
+                <PersistGate loading={null} persistor={persistor}>
                     <App />
-                </AppThemeProvider>
-            </PersistGate>
+                </PersistGate>
+            </AppThemeProvider>
         </Provider>
     </StrictMode>,
 );
