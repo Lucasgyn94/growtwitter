@@ -1,10 +1,22 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+import { visualizer } from 'rollup-plugin-visualizer';
 
-// https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
-  server: {
-    open: true
-  }
-})
+    plugins: [
+        react(),
+        ...(process.env.ANALYZE === 'true'
+            ? [
+                  visualizer({
+                      filename: 'stats.html',
+                      open: true,
+                      gzipSize: true,
+                      brotliSize: true,
+                  }),
+              ]
+            : []),
+    ],
+    server: {
+        open: true,
+    },
+});
