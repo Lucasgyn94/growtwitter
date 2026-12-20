@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import type { SyntheticEvent } from "react";
 
@@ -11,7 +10,10 @@ import {
     Typography,
 } from "@mui/material";
 
-import { useGetFeedQuery, useGetForYouFeedQuery } from "../../services/api/endpoints/tweetsApi";
+import {
+    useGetFeedQuery,
+    useGetForYouFeedQuery,
+} from "../../services/api/endpoints/tweetsApi";
 import TweetCard from "../../components/shared/TweetCard";
 
 const Home = () => {
@@ -37,25 +39,16 @@ const Home = () => {
         setActiveTab(newValue);
     };
 
-    const tweets = activeTab === 0
-        ? forYouTweets
-        : followingData?.data;
+    const tweets = activeTab === 0 ? forYouTweets : followingData?.data;
 
-    const isLoading = activeTab === 0
-        ? isForYouLoading
-        : isFollowingLoading;
+    const isLoading = activeTab === 0 ? isForYouLoading : isFollowingLoading;
 
-    const isError = activeTab === 0
-        ? isForYouError
-        : isFollowingError;
+    const isError = activeTab === 0 ? isForYouError : isFollowingError;
 
     return (
         <Box>
             <Box sx={{ p: 2 }}>
-                <Typography
-                    variant="h5"
-                    sx={{ fontWeight: "bold" }}
-                >
+                <Typography variant="h5" sx={{ fontWeight: "bold" }}>
                     Home
                 </Typography>
             </Box>
@@ -72,13 +65,26 @@ const Home = () => {
             <Box>
                 {isLoading && (
                     <Box
+                        role="status"
                         sx={{
                             display: "flex",
                             justifyContent: "center",
                             py: 4,
                         }}
                     >
-                        <CircularProgress />
+                        <CircularProgress aria-label="Carregando tweets" />
+                        <Typography
+                            sx={{
+                                position: "absolute",
+                                width: 1,
+                                height: 1,
+                                overflow: "hidden",
+                                clip: "rect(0, 0, 0, 0)",
+                                whiteSpace: "nowrap",
+                            }}
+                        >
+                            Carregando tweets...
+                        </Typography>
                     </Box>
                 )}
 
@@ -94,12 +100,11 @@ const Home = () => {
                     </Alert>
                 )}
 
-                {!isLoading && !isError && tweets?.map((tweet) => (
-                    <TweetCard
-                        key={tweet.id}
-                        tweet={tweet}
-                    />
-                ))}
+                {!isLoading &&
+                    !isError &&
+                    tweets?.map((tweet) => (
+                        <TweetCard key={tweet.id} tweet={tweet} />
+                    ))}
             </Box>
         </Box>
     );

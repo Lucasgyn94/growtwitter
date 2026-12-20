@@ -1,42 +1,55 @@
-import { Alert, Avatar, Box, Button, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, TextField, Typography } from "@mui/material";
-import CloseIcon from '@mui/icons-material/Close';
+import {
+    Alert,
+    Avatar,
+    Box,
+    Button,
+    CircularProgress,
+    Dialog,
+    DialogContent,
+    DialogTitle,
+    IconButton,
+    TextField,
+    Typography,
+} from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import { useAppSelector } from "../../../app/store/hooks";
 import { useState, type ChangeEvent } from "react";
 import { useCreateTweetMutation } from "../../../services/api/endpoints/tweetsApi";
 
-interface TweetComposerDialogProps{
+interface TweetComposerDialogProps {
     open: boolean;
-    onClose: () => void
+    onClose: () => void;
+    onSuccess: () => void;
 }
 
 const MAX_TWEET_LENGTH = 300;
 
 export const TweetComposerDialog = ({
     open,
-    onClose
+    onClose,
+    onSuccess,
 }: TweetComposerDialogProps) => {
     const user = useAppSelector((state) => state.auth.user);
 
-    const [ content, setContent ] = useState("");
-    const [ errorMessage, setErrorMessage ] = useState<string | null>(null);
+    const [content, setContent] = useState("");
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    const [ createTweet, { isLoading } ] = useCreateTweetMutation();
+    const [createTweet, { isLoading }] = useCreateTweetMutation();
 
     const handleClose = () => {
-
         if (isLoading) return;
 
         setContent("");
         setErrorMessage(null);
         onClose();
-    }
+    };
 
     const handleContentChange = (
-        event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+        event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
     ) => {
         setContent(event.target.value.slice(0, MAX_TWEET_LENGTH));
         setErrorMessage(null);
-    }
+    };
 
     const handleSubmit = async () => {
         const trimmedContent = content.trim();
@@ -48,14 +61,14 @@ export const TweetComposerDialog = ({
                 content: trimmedContent,
             }).unwrap();
 
+            onSuccess();
             handleClose();
         } catch {
             setErrorMessage(
-                "Não foi possível publicar seu tweet. Tente novamente."
-            )
+                "Não foi possível publicar seu tweet. Tente novamente.",
+            );
         }
-
-    }
+    };
 
     return (
         <Dialog
@@ -71,11 +84,10 @@ export const TweetComposerDialog = ({
                     sx={{
                         display: "flex",
                         alignItems: "center",
-                        justifyContent: "space-between"
+                        justifyContent: "space-between",
                     }}
                 >
                     Criar Tweet
-
                     <IconButton
                         onClick={handleClose}
                         disabled={isLoading}
@@ -92,7 +104,7 @@ export const TweetComposerDialog = ({
                         display: "flex",
                         alignItems: "flex-start",
                         gap: 2,
-                        paddingTop: 1
+                        paddingTop: 1,
                     }}
                 >
                     <Avatar
@@ -104,26 +116,23 @@ export const TweetComposerDialog = ({
 
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                         <TextField
-                             fullWidth
-                             multiline
-                             minRows={4}
-                             maxRows={8}
-                             placeholder="O que está acontecendo?"
-                             value={content}
-                             onChange={handleContentChange}
-                             variant="standard"
-                             slotProps={{
+                            fullWidth
+                            multiline
+                            minRows={4}
+                            maxRows={8}
+                            placeholder="O que está acontecendo?"
+                            value={content}
+                            onChange={handleContentChange}
+                            variant="standard"
+                            slotProps={{
                                 input: {
-                                    disableUnderline: true
-                                }
-                             }}
+                                    disableUnderline: true,
+                                },
+                            }}
                         />
 
                         {errorMessage && (
-                            <Alert
-                                severity="error"
-                                sx={{ marginTop: 2 }}
-                            >
+                            <Alert severity="error" sx={{ marginTop: 2 }}>
                                 {errorMessage}
                             </Alert>
                         )}
@@ -133,12 +142,12 @@ export const TweetComposerDialog = ({
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "space-between",
-                                marginTop: 2
+                                marginTop: 2,
                             }}
                         >
                             <Typography
-                                variant='caption'
-                                color='text.secondary'
+                                variant="caption"
+                                color="text.secondary"
                             >
                                 {content.length}/{MAX_TWEET_LENGTH}
                             </Typography>
@@ -150,23 +159,35 @@ export const TweetComposerDialog = ({
                                 sx={{
                                     borderRadius: 5,
                                     textTransform: "none",
-                                    fontWeight: "bold"
+                                    fontWeight: "bold",
                                 }}
                             >
-                                { isLoading ? (
-                                    <CircularProgress
-                                        size={20}
-                                        color="inherit"
-                                    />
+                                {isLoading ? (
+                                    <Box
+                                        role="status"
+                                        sx={{
+                                            display: "flex",
+                                            alignItems: "center",
+                                            gap: 1,
+                                        }}
+                                    >
+                                        <CircularProgress
+                                            size={20}
+                                            color="inherit"
+                                            aria-hidden="true"
+                                        />
+                                        <Typography variant="body2">
+                                            Publicando...
+                                        </Typography>
+                                    </Box>
                                 ) : (
                                     "Tweetar"
                                 )}
                             </Button>
                         </Box>
                     </Box>
-
                 </Box>
             </DialogContent>
         </Dialog>
-    )
-}
+    );
+};

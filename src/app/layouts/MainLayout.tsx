@@ -1,7 +1,6 @@
-
 import { lazy, Suspense, useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
-import { Box } from "@mui/material";
+import { Alert, Box, Snackbar } from "@mui/material";
 
 import { useAppDispatch } from "../store/hooks";
 import { logout } from "../store/slices/authSlice";
@@ -14,14 +13,20 @@ import { MobileBottomNavigation } from "../../components/shared/MobileBottomNavi
 const TweetComposerDialog = lazy(() =>
     import("../../components/shared/TweetComposerDialog").then((module) => ({
         default: module.TweetComposerDialog,
-    }))
+    })),
 );
 
 export const MainLayout = () => {
+    const [isSuccessSnackbarOpen, setIsSuccessSnackbarOpen] = useState(false);
+
     const [isTweetDialogOpen, setIsTweetDialogOpen] = useState(false);
 
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
+
+    const handleTweetSuccess = () => {
+        setIsSuccessSnackbarOpen(true);
+    };
 
     const handleLogout = () => {
         dispatch(logout());
@@ -101,18 +106,35 @@ export const MainLayout = () => {
                 </Box>
             </Box>
 
-            <MobileBottomNavigation
-                onCreateTweet={handleOpenTweetDialog}
-            />
+            <MobileBottomNavigation onCreateTweet={handleOpenTweetDialog} />
 
             <Suspense fallback={null}>
                 {isTweetDialogOpen && (
                     <TweetComposerDialog
                         open={isTweetDialogOpen}
                         onClose={handleCloseTweetDialog}
+                        onSuccess={handleTweetSuccess}
                     />
                 )}
             </Suspense>
+
+            <Snackbar
+                open={isSuccessSnackbarOpen}
+                autoHideDuration={4000}
+                onClose={() => setIsSuccessSnackbarOpen(false)}
+                anchorOrigin={{
+                    vertical: "bottom",
+                    horizontal: "center",
+                }}
+            >
+                <Alert
+                    severity="success"
+                    variant="filled"
+                    onClose={() => setIsSuccessSnackbarOpen(false)}
+                >
+                    Tweet publicado com sucesso!
+                </Alert>
+            </Snackbar>
         </Box>
     );
 };
