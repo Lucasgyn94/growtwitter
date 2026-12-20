@@ -1,14 +1,14 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 interface AuthUser {
-    id: string,
-    name: string,
-    username: string,
-    imageUrl: string | null
+    id: string;
+    name: string;
+    username: string;
+    imageUrl: string | null;
 }
 
 interface AuthCredentials {
-    token: string,
+    token: string;
     user: AuthUser;
 }
 
@@ -19,11 +19,11 @@ interface AuthState {
 
 const initialState: AuthState = {
     token: null,
-    user: null
-}
+    user: null,
+};
 
 const authSlice = createSlice({
-    name: 'auth',
+    name: "auth",
     initialState,
     reducers: {
         setCredentials: (state, action: PayloadAction<AuthCredentials>) => {

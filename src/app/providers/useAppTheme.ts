@@ -5,7 +5,9 @@ export function useAppTheme() {
     const context = useContext(AppThemeContext);
 
     if (!context) {
-        throw new Error('A função "useAppTheme" deverá ser utilizada dentro de AppThemeProvider.')
+        throw new Error(
+            'A função "useAppTheme" deverá ser utilizada dentro de AppThemeProvider.',
+        );
     }
 
     return context;

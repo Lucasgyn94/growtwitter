@@ -52,7 +52,6 @@ export const Profile = () => {
         skip: !authUser?.id,
     });
 
-  
     const {
         data: allTweets,
         isLoading: isActivityLoading,
@@ -67,10 +66,7 @@ export const Profile = () => {
     const [unfollowUser, { isLoading: isUnfollowingLoading }] =
         useUnfollowUserMutation();
 
-    const handleTabChange = (
-        _event: SyntheticEvent,
-        newValue: number,
-    ) => {
+    const handleTabChange = (_event: SyntheticEvent, newValue: number) => {
         setActiveTab(newValue);
     };
 
@@ -153,9 +149,7 @@ export const Profile = () => {
 
     if (isProfileError || !profile) {
         return (
-            <Alert severity="error">
-                Não foi possível carregar o perfil.
-            </Alert>
+            <Alert severity="error">Não foi possível carregar o perfil.</Alert>
         );
     }
 
@@ -376,7 +370,9 @@ export const Profile = () => {
                                 </Alert>
                             ) : (
                                 <Button
-                                    variant={isFollowing ? "outlined" : "contained"}
+                                    variant={
+                                        isFollowing ? "outlined" : "contained"
+                                    }
                                     onClick={handleFollowToggle}
                                     disabled={isActionLoading}
                                 >

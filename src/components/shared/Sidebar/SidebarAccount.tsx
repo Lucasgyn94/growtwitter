@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import type { MouseEvent } from "react";
 
@@ -92,11 +91,7 @@ export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
                     },
                 }}
             >
-                <Typography
-                    variant="body2"
-                    sx={{ fontWeight: "bold" }}
-                    noWrap
-                >
+                <Typography variant="body2" sx={{ fontWeight: "bold" }} noWrap>
                     {user?.name}
                 </Typography>
 
@@ -140,9 +135,7 @@ export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
                 open={Boolean(menuAnchor)}
                 onClose={handleCloseMenu}
             >
-                <MenuItem onClick={handleLogout}>
-                    Sair
-                </MenuItem>
+                <MenuItem onClick={handleLogout}>Sair</MenuItem>
             </Menu>
         </Stack>
     );

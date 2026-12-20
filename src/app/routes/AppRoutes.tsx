@@ -6,19 +6,19 @@ import { ProtectedRoute } from "./ProtectedRoute";
 const Login = lazy(() =>
     import("../../pages/Login").then((module) => ({
         default: module.Login,
-    }))
+    })),
 );
 
 const Profile = lazy(() =>
     import("../../pages/Profile").then((module) => ({
         default: module.Profile,
-    }))
+    })),
 );
 
 const Explore = lazy(() =>
     import("../../pages/Explore").then((module) => ({
         default: module.Explore,
-    }))
+    })),
 );
 
 const Home = lazy(() => import("../../pages/Home"));

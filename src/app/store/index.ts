@@ -1,4 +1,3 @@
-
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import {
     persistReducer,
@@ -16,8 +15,7 @@ import { api } from "../../services/api/api";
 
 // Adaptador de armazenamento usando localStorage
 const storage = {
-    getItem: (key: string) =>
-        Promise.resolve(window.localStorage.getItem(key)),
+    getItem: (key: string) => Promise.resolve(window.localStorage.getItem(key)),
 
     setItem: (key: string, value: string) =>
         Promise.resolve(window.localStorage.setItem(key, value)),
@@ -40,10 +38,7 @@ const rootReducer = combineReducers({
 });
 
 // Aplicação da persistência
-const persistedReducer = persistReducer(
-    persistConfig,
-    rootReducer
-);
+const persistedReducer = persistReducer(persistConfig, rootReducer);
 
 // Configuração da store.
 export const store = configureStore({

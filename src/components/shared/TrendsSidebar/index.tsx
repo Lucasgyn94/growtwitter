@@ -1,4 +1,3 @@
-
 import { Box, Stack, Typography, Link } from "@mui/material";
 
 const trends = [

@@ -1,11 +1,6 @@
-
 import { useLocation, useNavigate } from "react-router-dom";
 
-import {
-    BottomNavigation,
-    BottomNavigationAction,
-    Paper,
-} from "@mui/material";
+import { BottomNavigation, BottomNavigationAction, Paper } from "@mui/material";
 
 import HomeOutlined from "@mui/icons-material/HomeOutlined";
 import PersonOutlined from "@mui/icons-material/PersonOutlined";

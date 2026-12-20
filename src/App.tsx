@@ -1,8 +1,5 @@
-
-import { AppRoutes } from './app/routes/AppRoutes';
+import { AppRoutes } from "./app/routes/AppRoutes";
 
 export const App = () => {
-    return (
-        <AppRoutes />
-    )
-}
+    return <AppRoutes />;
+};

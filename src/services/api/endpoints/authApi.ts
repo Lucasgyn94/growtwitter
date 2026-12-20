@@ -15,16 +15,16 @@ export interface LoginResponse {
             name: string;
             username: string;
             imageUrl: string | null;
-        }
-    }
+        };
+    };
 }
 
 export const authApi = api.injectEndpoints({
     endpoints: (builder) => ({
         login: builder.mutation<LoginResponse, LoginRequest>({
             query: (credentials) => ({
-                url: '/auth/login',
-                method: 'POST',
+                url: "/auth/login",
+                method: "POST",
                 body: credentials,
             }),
         }),

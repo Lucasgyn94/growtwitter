@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -40,10 +39,8 @@ export const Explore = () => {
         isError: isUsersError,
     } = useGetUsersQuery();
 
-    const {
-        data: followersData,
-        isLoading: isFollowersLoading,
-    } = useGetFollowersQuery();
+    const { data: followersData, isLoading: isFollowersLoading } =
+        useGetFollowersQuery();
 
     const [followUser, { isLoading: isFollowingLoading }] =
         useFollowUserMutation();
@@ -66,9 +63,7 @@ export const Explore = () => {
 
             const matchesSearch =
                 user.name.toLowerCase().includes(normalizedSearch) ||
-                user.username.toLowerCase().includes(
-                    normalizedUsernameSearch,
-                );
+                user.username.toLowerCase().includes(normalizedUsernameSearch);
 
             return isNotCurrentUser && matchesSearch;
         });
@@ -163,18 +158,13 @@ export const Explore = () => {
             />
 
             {actionError && (
-                <Alert
-                    severity="error"
-                    onClose={() => setActionError(null)}
-                >
+                <Alert severity="error" onClose={() => setActionError(null)}>
                     {actionError}
                 </Alert>
             )}
 
             {filteredUsers.length === 0 ? (
-                <Alert severity="info">
-                    Nenhum usuário encontrado.
-                </Alert>
+                <Alert severity="info">Nenhum usuário encontrado.</Alert>
             ) : (
                 <Stack spacing={2}>
                     {filteredUsers.map((user) => {

@@ -1,23 +1,17 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 
-import {
-    Alert,
-    Box,
-    Button,
-    TextField,
-    Typography,
-} from '@mui/material';
+import { Alert, Box, Button, TextField, Typography } from "@mui/material";
 
-import { loginSchema } from '../../features/auth/schemas/loginSchema';
-import type { LoginFormData } from '../../features/auth/schemas/loginSchema';
+import { loginSchema } from "../../features/auth/schemas/loginSchema";
+import type { LoginFormData } from "../../features/auth/schemas/loginSchema";
 
-import { useLoginMutation } from '../../services/api/endpoints/authApi';
+import { useLoginMutation } from "../../services/api/endpoints/authApi";
 
-import { useAppDispatch } from '../../app/store/hooks';
-import { setCredentials } from '../../app/store/slices/authSlice';
+import { useAppDispatch } from "../../app/store/hooks";
+import { setCredentials } from "../../app/store/slices/authSlice";
 
 export const Login = () => {
     const [loginError, setLoginError] = useState<string | null>(null);
@@ -45,14 +39,14 @@ export const Login = () => {
                 setCredentials({
                     token: response.data.authToken,
                     user: response.data.authUser,
-                })
+                }),
             );
 
-            navigate('/');
+            navigate("/");
         } catch (error) {
-            console.error('Erro ao realizar login', error);
+            console.error("Erro ao realizar login", error);
             setLoginError(
-                'Não foi possível realizar o login. Verifique suas credenciais.'
+                "Não foi possível realizar o login. Verifique suas credenciais.",
             );
         }
     };
@@ -60,11 +54,11 @@ export const Login = () => {
     return (
         <Box
             sx={{
-                minHeight: '100vh',
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                backgroundColor: 'background.default',
+                minHeight: "100vh",
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                backgroundColor: "background.default",
                 padding: {
                     xs: 1.5,
                     sm: 2,
@@ -74,20 +68,20 @@ export const Login = () => {
             {/* Cartão principal */}
             <Box
                 sx={{
-                    width: '100%',
-                    maxWidth: '1000px',
+                    width: "100%",
+                    maxWidth: "1000px",
                     minHeight: {
-                        xs: 'auto',
-                        md: '270px',
+                        xs: "auto",
+                        md: "270px",
                     },
-                    display: 'flex',
+                    display: "flex",
                     flexDirection: {
-                        xs: 'column',
-                        md: 'row',
+                        xs: "column",
+                        md: "row",
                     },
-                    backgroundColor: 'background.paper',
+                    backgroundColor: "background.paper",
                     borderRadius: 2,
-                    overflow: 'hidden',
+                    overflow: "hidden",
                 }}
             >
                 {/* Painel esquerdo */}
@@ -95,7 +89,7 @@ export const Login = () => {
                     sx={{
                         flex: 1,
                         minWidth: 0,
-                        backgroundColor: 'primary.main',
+                        backgroundColor: "primary.main",
                         padding: {
                             xs: 2,
                             sm: 3,
@@ -103,20 +97,20 @@ export const Login = () => {
                         },
                         display: {
                             xs: "none",
-                            sm: "flex"
+                            sm: "flex",
                         },
-                        flexDirection: 'column',
-                        justifyContent: 'center',
-                        color: '#FFFFFF',
+                        flexDirection: "column",
+                        justifyContent: "center",
+                        color: "#FFFFFF",
                     }}
                 >
                     <Typography
                         variant="h4"
                         sx={{
-                            fontWeight: 'bold',
+                            fontWeight: "bold",
                             fontSize: {
-                                xs: '1.75rem',
-                                sm: '2.125rem',
+                                xs: "1.75rem",
+                                sm: "2.125rem",
                             },
                         }}
                         gutterBottom
@@ -126,7 +120,7 @@ export const Login = () => {
 
                     <Typography
                         variant="caption"
-                        sx={{ display: 'block' }}
+                        sx={{ display: "block" }}
                         gutterBottom
                     >
                         Trabalho final do bloco intermediário
@@ -136,19 +130,18 @@ export const Login = () => {
                         variant="body2"
                         sx={{
                             fontSize: {
-                                xs: '0.875rem',
-                                md: '1rem',
+                                xs: "0.875rem",
+                                md: "1rem",
                             },
                             lineHeight: 1.6,
                         }}
                     >
-                        O Growtwitter é a plataforma definitiva para todos
-                        os apaixonados por redes sociais que buscam uma
-                        experiência familiar e poderosa, semelhante ao
-                        Twitter, mas com um toque único. Seja parte desta
-                        comunidade que valoriza a liberdade de expressão,
-                        a conexão com pessoas de todo o mundo e a
-                        disseminação de ideias.
+                        O Growtwitter é a plataforma definitiva para todos os
+                        apaixonados por redes sociais que buscam uma experiência
+                        familiar e poderosa, semelhante ao Twitter, mas com um
+                        toque único. Seja parte desta comunidade que valoriza a
+                        liberdade de expressão, a conexão com pessoas de todo o
+                        mundo e a disseminação de ideias.
                     </Typography>
                 </Box>
 
@@ -165,9 +158,9 @@ export const Login = () => {
                             sm: 3,
                             md: 4,
                         },
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'center',
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "center",
                         gap: {
                             xs: 1.5,
                             sm: 2,
@@ -177,12 +170,12 @@ export const Login = () => {
                     <Typography
                         variant="h5"
                         sx={{
-                            color: 'text.primary',
-                            fontWeight: 'bold',
-                            textAlign: 'center',
+                            color: "text.primary",
+                            fontWeight: "bold",
+                            textAlign: "center",
                             fontSize: {
-                                xs: '1.125rem',
-                                sm: '1.5rem',
+                                xs: "1.125rem",
+                                sm: "1.5rem",
                             },
                         }}
                         gutterBottom
@@ -190,17 +183,13 @@ export const Login = () => {
                         Entrar no Growtwitter
                     </Typography>
 
-                    {loginError && (
-                        <Alert severity="error">
-                            {loginError}
-                        </Alert>
-                    )}
+                    {loginError && <Alert severity="error">{loginError}</Alert>}
 
                     <TextField
                         label="Username"
                         variant="outlined"
                         fullWidth
-                        {...register('username')}
+                        {...register("username")}
                         error={Boolean(errors.username)}
                         helperText={errors.username?.message}
                         autoComplete="username"
@@ -211,7 +200,7 @@ export const Login = () => {
                         type="password"
                         variant="outlined"
                         fullWidth
-                        {...register('password')}
+                        {...register("password")}
                         error={Boolean(errors.password)}
                         helperText={errors.password?.message}
                         autoComplete="current-password"
@@ -227,7 +216,7 @@ export const Login = () => {
                             fontWeight: 600,
                         }}
                     >
-                        {isLoading ? 'Entrando...' : 'Entrar'}
+                        {isLoading ? "Entrando..." : "Entrar"}
                     </Button>
                 </Box>
             </Box>

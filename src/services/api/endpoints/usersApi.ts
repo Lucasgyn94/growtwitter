@@ -1,4 +1,3 @@
-
 import { api } from "../api";
 import type { Tweet } from "./tweetsApi";
 
@@ -63,7 +62,6 @@ interface FollowUserRequest {
 
 export const usersApi = api.injectEndpoints({
     endpoints: (builder) => ({
-
         getUsers: builder.query<FollowUser[], void>({
             query: () => "/users",
             transformResponse: (response: UsersResponse) => response.data,
@@ -110,7 +108,6 @@ export const usersApi = api.injectEndpoints({
         }),
     }),
 });
-
 
 export const {
     useGetUsersQuery,
