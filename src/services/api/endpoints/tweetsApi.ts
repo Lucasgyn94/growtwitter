@@ -1,4 +1,3 @@
-
 import { api } from "../api";
 
 export interface TweetAuthor {
@@ -55,6 +54,18 @@ export interface CreateTweetResponse {
     };
 }
 
+export interface DeleteTweetResponse {
+    success: boolean;
+    message: string;
+    data: {
+        id: string;
+        content: string;
+        type: "NORMAL";
+        createdAt: string;
+        updatedAt: string;
+    };
+}
+
 export interface CreateTweetRequest {
     content: string;
 }
@@ -97,6 +108,15 @@ export const tweetsApi = api.injectEndpoints({
             invalidatesTags: ["Feed"],
         }),
 
+        deleteTweet: builder.mutation<DeleteTweetResponse, string>({
+            query: (tweetId) => ({
+                url: `/tweets/${tweetId}`,
+                method: "DELETE",
+            }),
+            invalidatesTags: (result, error) =>
+                result && !error ? ["Feed", "UserProfile"] : [],
+        }),
+
         likeTweet: builder.mutation<void, LikeTweetRequest>({
             query: ({ tweetId }) => ({
                 url: "/likes",
@@ -121,7 +141,8 @@ export const tweetsApi = api.injectEndpoints({
                 method: "POST",
                 body: reply,
             }),
-            invalidatesTags: ["Feed"],
+            invalidatesTags: (result, error) =>
+                result && !error ? ["Feed"] : [],
         }),
 
         // Feed de usuários seguidos
@@ -141,13 +162,16 @@ export const tweetsApi = api.injectEndpoints({
 
                 const users = (usersResult.data as UsersResponse).data;
 
+                // Busca os tweets de todos os usuários em paralelo.
+                const results = await Promise.all(
+                    users.map((user) =>
+                        fetchWithBQ(`/users/${user.id}/tweets`),
+                    ),
+                );
+
                 const tweets: Tweet[] = [];
 
-                for (const user of users) {
-                    const result = await fetchWithBQ(
-                        `/users/${user.id}/tweets`,
-                    );
-
+                for (const result of results) {
                     if (result.error) {
                         return { error: result.error };
                     }
@@ -157,6 +181,7 @@ export const tweetsApi = api.injectEndpoints({
                     tweets.push(...response.data);
                 }
 
+                // Ordena os tweets do mais recente para o mais antigo.
                 tweets.sort(
                     (a, b) =>
                         new Date(b.createdAt).getTime() -
@@ -172,6 +197,7 @@ export const tweetsApi = api.injectEndpoints({
 
 export const {
     useCreateTweetMutation,
+    useDeleteTweetMutation,
     useCreateReplyMutation,
     useLikeTweetMutation,
     useUnlikeTweetMutation,
