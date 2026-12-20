@@ -1,18 +1,18 @@
-import { createTheme } from '@mui/material/styles';
+import { createTheme } from "@mui/material/styles";
 
 export const lightTheme = createTheme({
     palette: {
-        mode: 'light',
+        mode: "light",
         primary: {
-            main: '#1D9BF0'
+            main: "#0969A6",
         },
         background: {
-            default: '#F2F2F2',
-            paper: '#F7F9FA'
+            default: "#F2F2F2",
+            paper: "#F7F9FA",
         },
         text: {
-            primary: '#0F1419',
-            secondary: '#536471'
-        }
-    }
+            primary: "#0F1419",
+            secondary: "#536471",
+        },
+    },
 });
