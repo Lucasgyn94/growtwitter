@@ -1,3 +1,4 @@
+
 import { api } from "../api";
 
 export interface TweetAuthor {
@@ -105,7 +106,8 @@ export const tweetsApi = api.injectEndpoints({
                 method: "POST",
                 body: tweet,
             }),
-            invalidatesTags: ["Feed"],
+            invalidatesTags: (result, error) =>
+                result && !error ? ["Feed", "UserProfile"] : [],
         }),
 
         deleteTweet: builder.mutation<DeleteTweetResponse, string>({
@@ -123,7 +125,8 @@ export const tweetsApi = api.injectEndpoints({
                 method: "POST",
                 body: { tweetId },
             }),
-            invalidatesTags: ["Feed"],
+            invalidatesTags: (_result, error) =>
+                error ? [] : ["Feed", "UserProfile"],
         }),
 
         unlikeTweet: builder.mutation<void, LikeTweetRequest>({
@@ -132,7 +135,8 @@ export const tweetsApi = api.injectEndpoints({
                 method: "DELETE",
                 body: { tweetId },
             }),
-            invalidatesTags: ["Feed"],
+            invalidatesTags: (_result, error) =>
+                error ? [] : ["Feed", "UserProfile"],
         }),
 
         createReply: builder.mutation<CreateReplyResponse, CreateReplyRequest>({
@@ -142,7 +146,7 @@ export const tweetsApi = api.injectEndpoints({
                 body: reply,
             }),
             invalidatesTags: (result, error) =>
-                result && !error ? ["Feed"] : [],
+                result && !error ? ["Feed", "UserProfile"] : [],
         }),
 
         // Feed de usuários seguidos
@@ -162,7 +166,7 @@ export const tweetsApi = api.injectEndpoints({
 
                 const users = (usersResult.data as UsersResponse).data;
 
-                // Busca os tweets de todos os usuários em paralelo.
+                // Busca dos tweets de todos os usuários em paralelo.
                 const results = await Promise.all(
                     users.map((user) =>
                         fetchWithBQ(`/users/${user.id}/tweets`),
@@ -181,7 +185,7 @@ export const tweetsApi = api.injectEndpoints({
                     tweets.push(...response.data);
                 }
 
-                // Ordena os tweets do mais recente para o mais antigo.
+                // Ordenação dos tweets do mais recente para o mais antigo.
                 tweets.sort(
                     (a, b) =>
                         new Date(b.createdAt).getTime() -

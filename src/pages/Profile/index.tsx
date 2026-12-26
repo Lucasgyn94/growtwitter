@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from "react";
 import type { SyntheticEvent } from "react";
 import { useParams } from "react-router-dom";
@@ -78,7 +79,7 @@ export const Profile = () => {
     const isActionLoading = isFollowingLoading || isUnfollowingLoading;
 
     const handleFollowToggle = async () => {
-        if (!profile || !authUser) return;
+        if (!profile || !authUser || isActionLoading) return;
 
         setActionError(null);
 
@@ -180,13 +181,13 @@ export const Profile = () => {
             return (
                 <Box sx={{ px: 3, py: 3, textAlign: "center" }}>
                     <Typography variant="h5" sx={{ fontWeight: "bold", mb: 1 }}>
-                        Postou, recebeu respostas
+                        {isOwnProfile
+                            ? "Você ainda não respondeu a nenhum tweet"
+                            : "Este usuário ainda não respondeu a nenhum tweet"}
                     </Typography>
 
                     <Typography color="text.secondary">
-                        Se para você ainda não aparece nenhuma resposta aqui,
-                        talvez você precise interagir um pouco mais com os posts
-                        dos perfis que você segue.
+                        Quando houver respostas, elas serão exibidas aqui.
                     </Typography>
                 </Box>
             );
@@ -281,7 +282,9 @@ export const Profile = () => {
             return (
                 <Box sx={{ px: 3, py: 3, textAlign: "center" }}>
                     <Typography variant="h5" sx={{ fontWeight: "bold", mb: 1 }}>
-                        Você ainda não tem nenhuma curtida
+                        {isOwnProfile
+                            ? "Você ainda não tem nenhuma curtida"
+                            : "Este usuário ainda não tem nenhuma curtida"}
                     </Typography>
 
                     <Typography color="text.secondary">
@@ -310,7 +313,11 @@ export const Profile = () => {
                     />
 
                     <Box>
-                        <Typography variant="h5" sx={{ fontWeight: "bold" }}>
+                        <Typography
+                            component="h1"
+                            variant="h5"
+                            sx={{ fontWeight: "bold" }}
+                        >
                             {profile.name}
                         </Typography>
 
@@ -442,7 +449,7 @@ export const Profile = () => {
                             </Typography>
 
                             <Typography color="text.secondary">
-                                Não esqueça que para que as pessoas possam
+                                Não esqueça! Para que as pessoas possam
                                 interagir com as suas publicações, você
                                 precisa... publicar.
                             </Typography>

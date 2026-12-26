@@ -1,4 +1,4 @@
-import { Box, Stack, Typography, Link } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 
 const trends = [
     {
@@ -41,6 +41,7 @@ export const TrendsSidebar = () => {
                 }}
             >
                 <Typography
+                    component="h2"
                     variant="subtitle1"
                     sx={{ marginBottom: 2, fontWeight: "bold" }}
                 >
@@ -69,18 +70,6 @@ export const TrendsSidebar = () => {
                         </Box>
                     ))}
                 </Stack>
-
-                <Link
-                    component="button"
-                    underline="hover"
-                    sx={{
-                        mt: 2,
-                        fontSize: "0.8rem",
-                        color: "primary.main",
-                    }}
-                >
-                    Mostrar mais
-                </Link>
             </Box>
         </Box>
     );

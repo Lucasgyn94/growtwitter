@@ -65,6 +65,7 @@ export const usersApi = api.injectEndpoints({
         getUsers: builder.query<FollowUser[], void>({
             query: () => "/users",
             transformResponse: (response: UsersResponse) => response.data,
+            providesTags: ["Users"],
         }),
 
         getUser: builder.query<UserProfile, string>({
@@ -87,11 +88,14 @@ export const usersApi = api.injectEndpoints({
                 method: "POST",
                 body: { userId },
             }),
-            invalidatesTags: (_result, _error, { userId, currentUserId }) => [
-                "Followers",
-                { type: "UserProfile", id: userId },
-                { type: "UserProfile", id: currentUserId },
-            ],
+            invalidatesTags: (result, error, { userId, currentUserId }) =>
+                result && !error
+                    ? [
+                          "Followers",
+                          { type: "UserProfile", id: userId },
+                          { type: "UserProfile", id: currentUserId },
+                      ]
+                    : [],
         }),
 
         unfollowUser: builder.mutation<FollowResponse, FollowUserRequest>({
@@ -100,11 +104,14 @@ export const usersApi = api.injectEndpoints({
                 method: "DELETE",
                 body: { userId },
             }),
-            invalidatesTags: (_result, _error, { userId, currentUserId }) => [
-                "Followers",
-                { type: "UserProfile", id: userId },
-                { type: "UserProfile", id: currentUserId },
-            ],
+            invalidatesTags: (result, error, { userId, currentUserId }) =>
+                result && !error
+                    ? [
+                          "Followers",
+                          { type: "UserProfile", id: userId },
+                          { type: "UserProfile", id: currentUserId },
+                      ]
+                    : [],
         }),
     }),
 });

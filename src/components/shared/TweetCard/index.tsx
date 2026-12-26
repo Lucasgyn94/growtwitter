@@ -1,4 +1,6 @@
-import { lazy, Suspense, useState } from "react";
+
+import { lazy, Suspense, useId, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import Alert from "@mui/material/Alert";
 import UserAvatar from "../UserAvatar";
@@ -10,6 +12,7 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import IconButton from "@mui/material/IconButton";
+import Link from "@mui/material/Link";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import Snackbar from "@mui/material/Snackbar";
@@ -39,9 +42,17 @@ interface TweetCardProps {
 const TweetCard = ({ tweet }: TweetCardProps) => {
     const authUser = useAppSelector((state) => state.auth.user);
 
+    const navigate = useNavigate();
+
+    const tweetOptionsMenuId = useId();
+    const deleteTweetDialogId = useId();
+
     const [replyDialogOpen, setReplyDialogOpen] = useState(false);
 
     const [isSuccessSnackbarOpen, setIsSuccessSnackbarOpen] = useState(false);
+
+    const [isLikeErrorSnackbarOpen, setIsLikeErrorSnackbarOpen] =
+        useState(false);
 
     const [isDeleteErrorSnackbarOpen, setIsDeleteErrorSnackbarOpen] =
         useState(false);
@@ -62,11 +73,18 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
 
     const isProcessingLike = isLiking || isUnliking;
 
-    const formattedDate = new Intl.DateTimeFormat("pt-BR", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-    }).format(new Date(tweet.createdAt));
+    const formatDate = (date: string) =>
+        new Intl.DateTimeFormat("pt-BR", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+        }).format(new Date(date));
+
+    const formattedDate = formatDate(tweet.createdAt);
+
+    const handleProfileNavigation = (userId: string) => {
+        navigate(`/profile/${userId}`);
+    };
 
     const handleReplySuccess = () => {
         setIsSuccessSnackbarOpen(true);
@@ -83,6 +101,7 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
             }
         } catch (error) {
             console.error("Erro ao atualizar curtida:", error);
+            setIsLikeErrorSnackbarOpen(true);
         }
     };
 
@@ -102,160 +121,320 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
 
     return (
         <>
+            {/* Publicação e respostas */}
             <Box
                 sx={{
                     display: "flex",
-                    gap: 2,
+                    flexDirection: "column",
                     padding: 2,
                     borderBottom: 1,
                     borderColor: "divider",
                 }}
             >
-                <UserAvatar
-                    src={tweet.author.imageUrl}
-                    name={tweet.author.name}
-                    sx={{
-                        width: 48,
-                        height: 48,
-                    }}
-                />
-
+                {/* Conteúdo da publicação */}
                 <Box
                     sx={{
-                        flex: 1,
-                        minWidth: 0,
+                        display: "flex",
+                        gap: 2,
                     }}
                 >
-                    {/* Cabeçalho */}
-                    <Box
+                    <IconButton
+                        aria-label={`Ver perfil de ${tweet.author.name}`}
+                        onClick={() =>
+                            handleProfileNavigation(tweet.author.id)
+                        }
                         sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 1,
-                            minWidth: 0,
-                            flexWrap: "wrap",
+                            alignSelf: "flex-start",
+                            padding: 0,
+                            borderRadius: "50%",
+                            flexShrink: 0,
                         }}
                     >
-                        <Typography
-                            variant="subtitle2"
+                        <UserAvatar
+                            src={tweet.author.imageUrl}
+                            name={tweet.author.name}
                             sx={{
-                                fontWeight: "bold",
+                                width: 48,
+                                height: 48,
                             }}
-                        >
-                            {tweet.author.name}
-                        </Typography>
+                        />
+                    </IconButton>
 
-                        <Typography variant="body2" color="text.secondary">
-                            @{tweet.author.username} · {formattedDate}
-                        </Typography>
-
-                        {isAuthor && (
-                            <IconButton
-                                size="small"
-                                aria-label="Mais opções da publicação"
-                                aria-controls={
-                                    isMenuOpen
-                                        ? "tweet-options-menu"
-                                        : undefined
-                                }
-                                aria-haspopup="true"
-                                aria-expanded={isMenuOpen ? "true" : undefined}
-                                onClick={(event) =>
-                                    setMenuAnchorEl(event.currentTarget)
-                                }
-                                sx={{ marginLeft: "auto" }}
-                            >
-                                <MoreVertIcon fontSize="small" />
-                            </IconButton>
-                        )}
-                    </Box>
-
-                    {/* Conteúdo */}
-                    <Typography
-                        sx={{
-                            overflowWrap: "anywhere",
-                            mt: 1,
-                        }}
-                    >
-                        {tweet.content}
-                    </Typography>
-
-                    {/* Ações */}
                     <Box
                         sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "flex-start",
-                            gap: { xs: 4, sm: 6 },
-                            mt: 1,
+                            flex: 1,
+                            minWidth: 0,
                         }}
                     >
-                        {/* Respostas */}
+                        {/* Cabeçalho */}
                         <Box
                             sx={{
                                 display: "flex",
                                 alignItems: "center",
-                                gap: 0.5,
+                                gap: 1,
+                                minWidth: 0,
+                                flexWrap: "wrap",
                             }}
                         >
-                            <IconButton
-                                size="small"
-                                aria-label="Responder ao tweet"
-                                title="Responder"
-                                color="primary"
-                                onClick={() => setReplyDialogOpen(true)}
-                                disabled={!authUser}
+                            <Link
+                                component="button"
+                                type="button"
+                                underline="hover"
+                                color="text.primary"
+                                onClick={() =>
+                                    handleProfileNavigation(tweet.author.id)
+                                }
+                                sx={{
+                                    fontWeight: "bold",
+                                    fontSize: "0.875rem",
+                                    textAlign: "left",
+                                    cursor: "pointer",
+                                }}
                             >
-                                <ChatBubbleOutlineIcon fontSize="small" />
-                            </IconButton>
+                                {tweet.author.name}
+                            </Link>
 
                             <Typography variant="body2" color="text.secondary">
-                                {tweet.replies.length}
+                                <Link
+                                    component="button"
+                                    type="button"
+                                    underline="hover"
+                                    color="inherit"
+                                    onClick={() =>
+                                        handleProfileNavigation(tweet.author.id)
+                                    }
+                                >
+                                    @{tweet.author.username}
+                                </Link>
+                                {" · "}
+                                {formattedDate}
                             </Typography>
+
+                            {isAuthor && (
+                                <IconButton
+                                    size="small"
+                                    aria-label="Mais opções da publicação"
+                                    aria-controls={
+                                        isMenuOpen
+                                            ? tweetOptionsMenuId
+                                            : undefined
+                                    }
+                                    aria-haspopup="true"
+                                    aria-expanded={
+                                        isMenuOpen ? "true" : undefined
+                                    }
+                                    onClick={(event) =>
+                                        setMenuAnchorEl(event.currentTarget)
+                                    }
+                                    sx={{ marginLeft: "auto" }}
+                                >
+                                    <MoreVertIcon fontSize="small" />
+                                </IconButton>
+                            )}
                         </Box>
 
-                        {/* Curtidas */}
+                        {/* Conteúdo */}
+                        <Typography
+                            sx={{
+                                overflowWrap: "anywhere",
+                                mt: 1,
+                            }}
+                        >
+                            {tweet.content}
+                        </Typography>
+
+                        {/* Ações */}
                         <Box
                             sx={{
                                 display: "flex",
                                 alignItems: "center",
-                                gap: 0.5,
+                                justifyContent: "flex-start",
+                                gap: { xs: 4, sm: 6 },
+                                mt: 1,
                             }}
                         >
-                            <Tooltip title={isLiked ? "Descurtir" : "Curtir"}>
-                                <span>
-                                    <IconButton
-                                        size="small"
-                                        aria-label={
-                                            isLiked
-                                                ? "Descurtir tweet"
-                                                : "Curtir tweet"
-                                        }
-                                        title={isLiked ? "Descurtir" : "Curtir"}
-                                        color="error"
-                                        disabled={isProcessingLike || !authUser}
-                                        onClick={handleLike}
-                                    >
-                                        {isLiked ? (
-                                            <FavoriteIcon fontSize="small" />
-                                        ) : (
-                                            <FavoriteBorderIcon fontSize="small" />
-                                        )}
-                                    </IconButton>
-                                </span>
-                            </Tooltip>
+                            {/* Respostas */}
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 0.5,
+                                }}
+                            >
+                                <IconButton
+                                    size="small"
+                                    aria-label="Responder ao tweet"
+                                    title="Responder"
+                                    color="primary"
+                                    onClick={() => setReplyDialogOpen(true)}
+                                    disabled={!authUser}
+                                >
+                                    <ChatBubbleOutlineIcon fontSize="small" />
+                                </IconButton>
 
-                            <Typography variant="body2" color="text.secondary">
-                                {tweet.likes.length}
-                            </Typography>
+                                <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                >
+                                    {tweet.replies.length}
+                                </Typography>
+                            </Box>
+
+                            {/* Curtidas */}
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 0.5,
+                                }}
+                            >
+                                <Tooltip
+                                    title={isLiked ? "Descurtir" : "Curtir"}
+                                >
+                                    <span>
+                                        <IconButton
+                                            size="small"
+                                            aria-label={
+                                                isLiked
+                                                    ? "Descurtir tweet"
+                                                    : "Curtir tweet"
+                                            }
+                                            title={
+                                                isLiked ? "Descurtir" : "Curtir"
+                                            }
+                                            color="error"
+                                            disabled={
+                                                isProcessingLike || !authUser
+                                            }
+                                            onClick={handleLike}
+                                        >
+                                            {isLiked ? (
+                                                <FavoriteIcon fontSize="small" />
+                                            ) : (
+                                                <FavoriteBorderIcon fontSize="small" />
+                                            )}
+                                        </IconButton>
+                                    </span>
+                                </Tooltip>
+
+                                <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                >
+                                    {tweet.likes.length}
+                                </Typography>
+                            </Box>
                         </Box>
                     </Box>
                 </Box>
+
+                {/* Respostas existentes */}
+                {tweet.replies.map((reply) => (
+                    <Box
+                        key={reply.id}
+                        sx={{
+                            display: "flex",
+                            gap: 2,
+                            py: 1.5,
+                            ml: { xs: 0, sm: 8 },
+                            borderTop: 1,
+                            borderColor: "divider",
+                        }}
+                    >
+                        <IconButton
+                            aria-label={`Ver perfil de ${reply.author.name}`}
+                            onClick={() =>
+                                handleProfileNavigation(reply.author.id)
+                            }
+                            sx={{
+                                alignSelf: "flex-start",
+                                padding: 0,
+                                borderRadius: "50%",
+                                flexShrink: 0,
+                            }}
+                        >
+                            <UserAvatar
+                                src={reply.author.imageUrl}
+                                name={reply.author.name}
+                                sx={{
+                                    width: 40,
+                                    height: 40,
+                                }}
+                            />
+                        </IconButton>
+
+                        <Box
+                            sx={{
+                                flex: 1,
+                                minWidth: 0,
+                            }}
+                        >
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 1,
+                                    flexWrap: "wrap",
+                                }}
+                            >
+                                <Link
+                                    component="button"
+                                    type="button"
+                                    underline="hover"
+                                    color="text.primary"
+                                    onClick={() =>
+                                        handleProfileNavigation(
+                                            reply.author.id,
+                                        )
+                                    }
+                                    sx={{
+                                        fontWeight: "bold",
+                                        fontSize: "0.875rem",
+                                        textAlign: "left",
+                                        cursor: "pointer",
+                                    }}
+                                >
+                                    {reply.author.name}
+                                </Link>
+
+                                <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                >
+                                    <Link
+                                        component="button"
+                                        type="button"
+                                        underline="hover"
+                                        color="inherit"
+                                        onClick={() =>
+                                            handleProfileNavigation(
+                                                reply.author.id,
+                                            )
+                                        }
+                                    >
+                                        @{reply.author.username}
+                                    </Link>
+                                    {" · "}
+                                    {formatDate(reply.createdAt)}
+                                </Typography>
+                            </Box>
+
+                            <Typography
+                                sx={{
+                                    mt: 0.5,
+                                    overflowWrap: "anywhere",
+                                }}
+                            >
+                                {reply.content}
+                            </Typography>
+                        </Box>
+                    </Box>
+                ))}
             </Box>
 
             {/* Menu de opções da publicação */}
             <Menu
-                id="tweet-options-menu"
+                id={tweetOptionsMenuId}
                 anchorEl={menuAnchorEl}
                 open={isMenuOpen}
                 onClose={() => setMenuAnchorEl(null)}
@@ -287,15 +466,17 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                         setDeleteDialogOpen(false);
                     }
                 }}
-                aria-labelledby="delete-tweet-dialog-title"
-                aria-describedby="delete-tweet-dialog-description"
+                aria-labelledby={`${deleteTweetDialogId}-title`}
+                aria-describedby={`${deleteTweetDialogId}-description`}
             >
-                <DialogTitle id="delete-tweet-dialog-title">
+                <DialogTitle id={`${deleteTweetDialogId}-title`}>
                     Excluir publicação?
                 </DialogTitle>
 
                 <DialogContent>
-                    <DialogContentText id="delete-tweet-dialog-description">
+                    <DialogContentText
+                        id={`${deleteTweetDialogId}-description`}
+                    >
                         Tem certeza de que deseja excluir esta publicação? Essa
                         ação não poderá ser desfeita.
                     </DialogContentText>
@@ -348,6 +529,25 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                     onClose={() => setIsSuccessSnackbarOpen(false)}
                 >
                     Resposta publicada com sucesso!
+                </Alert>
+            </Snackbar>
+
+            {/* Feedback de erro ao curtir ou descurtir */}
+            <Snackbar
+                open={isLikeErrorSnackbarOpen}
+                autoHideDuration={4000}
+                onClose={() => setIsLikeErrorSnackbarOpen(false)}
+                anchorOrigin={{
+                    vertical: "bottom",
+                    horizontal: "center",
+                }}
+            >
+                <Alert
+                    severity="error"
+                    variant="filled"
+                    onClose={() => setIsLikeErrorSnackbarOpen(false)}
+                >
+                    Não foi possível atualizar a curtida. Tente novamente.
                 </Alert>
             </Snackbar>
 

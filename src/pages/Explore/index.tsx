@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import UserAvatar from "../../components/shared/UserAvatar";
@@ -39,8 +40,11 @@ export const Explore = () => {
         isError: isUsersError,
     } = useGetUsersQuery();
 
-    const { data: followersData, isLoading: isFollowersLoading } =
-        useGetFollowersQuery();
+    const {
+        data: followersData,
+        isLoading: isFollowersLoading,
+        isError: isFollowersError,
+    } = useGetFollowersQuery();
 
     const [followUser, { isLoading: isFollowingLoading }] =
         useFollowUserMutation();
@@ -70,15 +74,15 @@ export const Explore = () => {
     }, [users, search, authUser?.id]);
 
     const handleFollowToggle = async (userId: string) => {
-        if (!authUser?.id) {
+        if (!authUser?.id || !followersData || isActionLoading) {
             return;
         }
 
         setActionError(null);
 
-        const isFollowing =
-            followersData?.followings.some((user) => user.id === userId) ??
-            false;
+        const isFollowing = followersData.followings.some(
+            (user) => user.id === userId,
+        );
 
         try {
             if (isFollowing) {
@@ -121,6 +125,15 @@ export const Explore = () => {
         );
     }
 
+    if (isFollowersError || !followersData) {
+        return (
+            <Alert severity="error" sx={{ m: 2 }}>
+                Não foi possível verificar os usuários que você segue.
+                Tente novamente mais tarde.
+            </Alert>
+        );
+    }
+
     return (
         <Stack
             spacing={{ xs: 2, sm: 3 }}
@@ -131,7 +144,10 @@ export const Explore = () => {
             }}
         >
             <Box>
-                <Typography variant="h5" sx={{ fontWeight: "bold" }}>
+                <Typography
+                    component="h1"
+                    variant="h5"
+                    sx={{ fontWeight: "bold" }}>
                     Explorar
                 </Typography>
 
@@ -144,6 +160,7 @@ export const Explore = () => {
                 fullWidth
                 size="small"
                 placeholder="Buscar por nome ou username"
+                aria-label="Buscar usuários por nome ou nome de usuário"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 slotProps={{
@@ -164,14 +181,17 @@ export const Explore = () => {
             )}
 
             {filteredUsers.length === 0 ? (
-                <Alert severity="info">Nenhum usuário encontrado.</Alert>
+                <Alert severity="info">
+                    {search.trim()
+                        ? "Nenhum usuário corresponde à sua pesquisa."
+                        : "Nenhum usuário disponível para explorar."}
+                </Alert>
             ) : (
                 <Stack spacing={2}>
                     {filteredUsers.map((user) => {
-                        const isFollowing =
-                            followersData?.followings.some(
-                                (following) => following.id === user.id,
-                            ) ?? false;
+                        const isFollowing = followersData.followings.some(
+                            (following) => following.id === user.id,
+                        );
 
                         return (
                             <Card

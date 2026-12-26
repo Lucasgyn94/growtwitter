@@ -18,7 +18,7 @@ export const api = createApi({
         },
     }),
 
-    tagTypes: ["Feed", "Followers", "UserProfile"],
+    tagTypes: ["Feed", "Followers", "UserProfile", "Users"],
 
     endpoints: () => ({}),
 });

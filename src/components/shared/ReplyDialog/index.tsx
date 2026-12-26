@@ -1,4 +1,6 @@
-import { useState } from "react";
+
+import { useId, useState } from "react";
+
 import UserAvatar from "../UserAvatar";
 
 import {
@@ -31,8 +33,15 @@ interface ReplyDialogProps {
 
 const MAX_LENGTH = 300;
 
-const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
+const ReplyDialog = ({
+    tweet,
+    open,
+    onClose,
+    onSuccess,
+}: ReplyDialogProps) => {
     const authUser = useAppSelector((state) => state.auth.user);
+
+    const replyDialogTitleId = useId();
 
     const [content, setContent] = useState("");
     const [error, setError] = useState("");
@@ -56,6 +65,8 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
     };
 
     const handleSubmit = async () => {
+        if (!authUser || isLoading) return;
+
         const trimmedContent = content.trim();
 
         if (!trimmedContent) {
@@ -76,11 +87,15 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
 
             setContent("");
             setError("");
+
             onSuccess();
             onClose();
         } catch (error) {
             console.error("Erro ao publicar resposta:", error);
-            setError("Não foi possível publicar a resposta. Tente novamente.");
+
+            setError(
+                "Não foi possível publicar a resposta. Tente novamente.",
+            );
         }
     };
 
@@ -90,10 +105,10 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
             onClose={handleClose}
             fullWidth
             maxWidth="sm"
-            aria-labelledby="reply-dialog-title"
+            aria-labelledby={replyDialogTitleId}
         >
             <DialogTitle
-                id="reply-dialog-title"
+                id={replyDialogTitleId}
                 sx={{
                     display: "flex",
                     alignItems: "center",
@@ -101,6 +116,7 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                 }}
             >
                 Responder
+
                 <IconButton
                     onClick={handleClose}
                     disabled={isLoading}
@@ -111,7 +127,7 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
             </DialogTitle>
 
             <DialogContent>
-                {/* Tweet original */}
+                {/* Publicação original */}
                 <Box
                     sx={{
                         display: "flex",
@@ -124,7 +140,12 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                         name={tweet.author.name}
                     />
 
-                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Box
+                        sx={{
+                            flex: 1,
+                            minWidth: 0,
+                        }}
+                    >
                         <Box
                             sx={{
                                 display: "flex",
@@ -158,63 +179,7 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
 
                 <Divider />
 
-                {/* Respostas existentes */}
-                {tweet.replies.map((reply) => (
-                    <Box
-                        key={reply.id}
-                        sx={{
-                            display: "flex",
-                            gap: 2,
-                            py: 2,
-                        }}
-                    >
-                        <UserAvatar
-                            src={reply.author.imageUrl}
-                            name={reply.author.name}
-                        />
-
-                        <Box sx={{ flex: 1, minWidth: 0 }}>
-                            <Box
-                                sx={{
-                                    display: "flex",
-                                    flexWrap: "wrap",
-                                    gap: 1,
-                                }}
-                            >
-                                <Typography sx={{ fontWeight: "bold" }}>
-                                    {reply.author.name}
-                                </Typography>
-
-                                <Typography color="text.secondary">
-                                    @{reply.author.username}
-                                </Typography>
-
-                                <Typography color="text.secondary">
-                                    · {formattedDate(reply.createdAt)}
-                                </Typography>
-                            </Box>
-
-                            <Typography
-                                sx={{
-                                    mt: 1,
-                                    overflowWrap: "anywhere",
-                                }}
-                            >
-                                {reply.content}
-                            </Typography>
-                        </Box>
-                    </Box>
-                ))}
-
-                {tweet.replies.length === 0 && (
-                    <Typography color="text.secondary" sx={{ py: 2 }}>
-                        Nenhuma resposta ainda. Seja o primeiro a responder!
-                    </Typography>
-                )}
-
-                <Divider />
-
-                {/* Formulário */}
+                {/* Formulário de resposta */}
                 <Box
                     sx={{
                         display: "flex",
@@ -239,6 +204,7 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                             minRows={3}
                             maxRows={6}
                             placeholder="Postar sua resposta"
+                            aria-label="Conteúdo da resposta"
                             value={content}
                             onChange={(event) => {
                                 setContent(event.target.value);
@@ -275,7 +241,9 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                                 variant="contained"
                                 onClick={handleSubmit}
                                 disabled={
-                                    isLoading || !content.trim() || !authUser
+                                    isLoading ||
+                                    !content.trim() ||
+                                    !authUser
                                 }
                             >
                                 {isLoading ? (
@@ -292,6 +260,7 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                                             color="inherit"
                                             aria-hidden="true"
                                         />
+
                                         <Typography variant="body2">
                                             Enviando resposta...
                                         </Typography>

@@ -42,7 +42,7 @@ export const Login = () => {
                 }),
             );
 
-            navigate("/");
+            navigate("/", { replace: true });
         } catch (error) {
             console.error("Erro ao realizar login", error);
             setLoginError(
@@ -168,6 +168,7 @@ export const Login = () => {
                     }}
                 >
                     <Typography
+                        component="h1"
                         variant="h5"
                         sx={{
                             color: "text.primary",
@@ -186,7 +187,8 @@ export const Login = () => {
                     {loginError && <Alert severity="error">{loginError}</Alert>}
 
                     <TextField
-                        label="Username"
+                        label="Nome de usuário"
+                        placeholder="Digite seu nome de usuário"
                         variant="outlined"
                         fullWidth
                         {...register("username")}
@@ -196,7 +198,8 @@ export const Login = () => {
                     />
 
                     <TextField
-                        label="Password"
+                        label="Senha"
+                        placeholder="Digite sua senha"
                         type="password"
                         variant="outlined"
                         fullWidth
