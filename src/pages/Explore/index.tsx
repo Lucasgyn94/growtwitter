@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import UserAvatar from "../../components/shared/UserAvatar";
 
 import {
     Alert,
-    Avatar,
     Box,
     Button,
     Card,
@@ -209,19 +209,15 @@ export const Explore = () => {
                                                 flex: 1,
                                             }}
                                         >
-                                            <Avatar
-                                                src={user.imageUrl ?? undefined}
-                                                alt={user.name}
+                                            <UserAvatar
+                                                src={user.imageUrl}
+                                                name={user.name}
                                                 sx={{
                                                     width: 52,
                                                     height: 52,
                                                     flexShrink: 0,
                                                 }}
-                                            >
-                                                {user.name
-                                                    .charAt(0)
-                                                    .toUpperCase()}
-                                            </Avatar>
+                                            />
 
                                             <Box sx={{ flex: 1, minWidth: 0 }}>
                                                 <Typography

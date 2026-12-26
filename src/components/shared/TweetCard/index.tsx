@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 
 import Alert from "@mui/material/Alert";
-import Avatar from "@mui/material/Avatar";
+import UserAvatar from "../UserAvatar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
@@ -111,9 +111,9 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                     borderColor: "divider",
                 }}
             >
-                <Avatar
-                    src={tweet.author.imageUrl || undefined}
-                    alt={tweet.author.name}
+                <UserAvatar
+                    src={tweet.author.imageUrl}
+                    name={tweet.author.name}
                     sx={{
                         width: 48,
                         height: 48,

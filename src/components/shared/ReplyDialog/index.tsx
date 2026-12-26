@@ -1,8 +1,8 @@
 import { useState } from "react";
+import UserAvatar from "../UserAvatar";
 
 import {
     Alert,
-    Avatar,
     Box,
     Button,
     CircularProgress,
@@ -119,9 +119,9 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                         py: 2,
                     }}
                 >
-                    <Avatar
-                        src={tweet.author.imageUrl || undefined}
-                        alt={tweet.author.name}
+                    <UserAvatar
+                        src={tweet.author.imageUrl}
+                        name={tweet.author.name}
                     />
 
                     <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -168,9 +168,9 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                             py: 2,
                         }}
                     >
-                        <Avatar
-                            src={reply.author.imageUrl || undefined}
-                            alt={reply.author.name}
+                        <UserAvatar
+                            src={reply.author.imageUrl}
+                            name={reply.author.name}
                         />
 
                         <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -222,9 +222,9 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                         py: 2,
                     }}
                 >
-                    <Avatar
-                        src={authUser?.imageUrl || undefined}
-                        alt={authUser?.name || "Usuário"}
+                    <UserAvatar
+                        src={authUser?.imageUrl}
+                        name={authUser?.name}
                     />
 
                     <Box

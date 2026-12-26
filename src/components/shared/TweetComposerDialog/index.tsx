@@ -1,6 +1,6 @@
+import UserAvatar from "../UserAvatar";
 import {
     Alert,
-    Avatar,
     Box,
     Button,
     CircularProgress,
@@ -107,12 +107,7 @@ export const TweetComposerDialog = ({
                         paddingTop: 1,
                     }}
                 >
-                    <Avatar
-                        src={user?.imageUrl || undefined}
-                        alt={user?.name || "Usuário"}
-                    >
-                        {user?.name?.charAt(0).toUpperCase()}
-                    </Avatar>
+                    <UserAvatar src={user?.imageUrl} name={user?.name} />
 
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                         <TextField

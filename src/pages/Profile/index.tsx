@@ -1,10 +1,9 @@
 import { useMemo, useState } from "react";
 import type { SyntheticEvent } from "react";
 import { useParams } from "react-router-dom";
-
+import UserAvatar from "../../components/shared/UserAvatar";
 import {
     Alert,
-    Avatar,
     Box,
     Button,
     CircularProgress,
@@ -204,9 +203,9 @@ export const Profile = () => {
                     borderColor: "divider",
                 }}
             >
-                <Avatar
-                    src={reply.author.imageUrl ?? undefined}
-                    alt={reply.author.name}
+                <UserAvatar
+                    src={reply.author.imageUrl}
+                    name={reply.author.name}
                     sx={{ width: 48, height: 48 }}
                 />
 
@@ -304,9 +303,9 @@ export const Profile = () => {
             {/* Cabeçalho do perfil */}
             <Box sx={{ px: 2, py: 3 }}>
                 <Stack spacing={2}>
-                    <Avatar
-                        src={profile.imageUrl ?? undefined}
-                        alt={profile.name}
+                    <UserAvatar
+                        src={profile.imageUrl}
+                        name={profile.name}
                         sx={{ width: 84, height: 84 }}
                     />
 

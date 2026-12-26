@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { MouseEvent } from "react";
+import UserAvatar from "../UserAvatar";
 
 import {
-    Avatar,
     Box,
     IconButton,
     Menu,
@@ -64,9 +64,9 @@ export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
                 minWidth: 0,
             }}
         >
-            <Avatar
-                src={user?.imageUrl ?? undefined}
-                alt={user?.name ?? "Usuário"}
+            <UserAvatar
+                src={user?.imageUrl}
+                name={user?.name}
                 sx={{
                     width: {
                         sm: 36,
@@ -77,9 +77,7 @@ export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
                         md: 40,
                     },
                 }}
-            >
-                {user?.name?.charAt(0)}
-            </Avatar>
+            />
 
             <Box
                 sx={{
