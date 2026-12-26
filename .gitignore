@@ -25,3 +25,7 @@ dist-ssr
 
 # Bundle analyzer
 stats.html
+
+# Environment variables
+.env*
+!.env.example
