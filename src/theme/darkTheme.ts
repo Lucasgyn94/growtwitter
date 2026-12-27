@@ -1,9 +1,11 @@
 import { createTheme } from "@mui/material/styles";
 
 import { typography } from "./typography";
+import { components } from "./components";
 
 export const darkTheme = createTheme({
     typography,
+    components,
 
     palette: {
         mode: "dark",

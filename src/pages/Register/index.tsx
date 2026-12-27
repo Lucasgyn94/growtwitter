@@ -268,6 +268,7 @@ export const Register = () => {
                     color="text.secondary"
                     sx={{
                         textAlign: "center",
+                        lineHeight: 1.6,
                     }}
                 >
                     Já possui uma conta?{" "}
@@ -277,6 +278,7 @@ export const Register = () => {
                         underline="hover"
                         sx={{
                             fontWeight: 700,
+                            whiteSpace: "nowrap",
                         }}
                     >
                         Entrar

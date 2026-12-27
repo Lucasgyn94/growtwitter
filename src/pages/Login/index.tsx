@@ -253,6 +253,7 @@ export const Login = () => {
                     color="text.secondary"
                     sx={{
                         textAlign: "center",
+                        lineHeight: 1.6,
                     }}
                 >
                     Ainda não possui uma conta?{" "}
@@ -262,6 +263,7 @@ export const Login = () => {
                         underline="hover"
                         sx={{
                             fontWeight: 700,
+                            whiteSpace: "nowrap",
                         }}
                     >
                         Cadastre-se
