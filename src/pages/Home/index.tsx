@@ -73,7 +73,7 @@ const Home = () => {
                         lineHeight: 1.3,
                     }}
                 >
-                    Home
+                    Página Inicial
                 </Typography>
             </Box>
 
