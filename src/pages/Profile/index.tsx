@@ -1,18 +1,9 @@
 import { useMemo, useState } from "react";
 import type { SyntheticEvent } from "react";
-import { useParams } from "react-router-dom";
-import UserAvatar from "../../components/shared/UserAvatar";
-import {
-    Alert,
-    Box,
-    Button,
-    CircularProgress,
-    Divider,
-    Stack,
-    Tab,
-    Tabs,
-    Typography,
-} from "@mui/material";
+
+import { useNavigate, useParams } from "react-router-dom";
+
+import { Alert, Box, CircularProgress, Divider, Stack } from "@mui/material";
 
 import { useAppSelector } from "../../app/store/hooks";
 
@@ -25,18 +16,27 @@ import {
 
 import { useGetForYouFeedQuery } from "../../services/api/endpoints/tweetsApi";
 
-import TweetCard from "../../components/shared/TweetCard";
+import { ProfileHeader } from "./components/ProfileHeader";
+import { ProfileTabs } from "./components/ProfileTabs";
+import { ProfileTweets } from "./components/ProfileTweets";
+import { ProfileReplies } from "./components/ProfileReplies";
+import { ProfileMedia } from "./components/ProfileMedia";
+import { ProfileLikes } from "./components/ProfileLikes";
 
 export const Profile = () => {
+    const navigate = useNavigate();
+
     const { userId } = useParams<{ userId: string }>();
 
     const authUser = useAppSelector((state) => state.auth.user);
 
     const [activeTab, setActiveTab] = useState(0);
+
     const [actionError, setActionError] = useState<string | null>(null);
 
     const {
-        data: profile,
+        currentData: profile,
+        isFetching: isProfileFetching,
         isLoading: isProfileLoading,
         isError: isProfileError,
     } = useGetUserQuery(userId ?? "", {
@@ -56,7 +56,7 @@ export const Profile = () => {
         isLoading: isActivityLoading,
         isError: isActivityError,
     } = useGetForYouFeedQuery(undefined, {
-        skip: activeTab !== 1 && activeTab !== 3,
+        skip: !authUser?.id || (activeTab !== 1 && activeTab !== 3),
     });
 
     const [followUser, { isLoading: isFollowingLoading }] =
@@ -64,10 +64,6 @@ export const Profile = () => {
 
     const [unfollowUser, { isLoading: isUnfollowingLoading }] =
         useUnfollowUserMutation();
-
-    const handleTabChange = (_event: SyntheticEvent, newValue: number) => {
-        setActiveTab(newValue);
-    };
 
     const isOwnProfile = authUser?.id === profile?.id;
 
@@ -77,8 +73,34 @@ export const Profile = () => {
 
     const isActionLoading = isFollowingLoading || isUnfollowingLoading;
 
+    const canManageFollow =
+        Boolean(followersData) && !isFollowersError && !isFollowersLoading;
+
+    const handleTabChange = (_event: SyntheticEvent, newValue: number) => {
+        setActiveTab(newValue);
+    };
+
+    const handleBack = () => {
+        const historyIndex = window.history.state?.idx;
+
+        if (typeof historyIndex === "number" && historyIndex > 0) {
+            navigate(-1);
+            return;
+        }
+
+        navigate("/", { replace: true });
+    };
+
     const handleFollowToggle = async () => {
-        if (!profile || !authUser || isActionLoading) return;
+        if (
+            !profile ||
+            !authUser?.id ||
+            isOwnProfile ||
+            !canManageFollow ||
+            isActionLoading
+        ) {
+            return;
+        }
 
         setActionError(null);
 
@@ -104,7 +126,9 @@ export const Profile = () => {
     };
 
     const userReplies = useMemo(() => {
-        if (!allTweets || !profile) return [];
+        if (!allTweets || !profile) {
+            return [];
+        }
 
         return allTweets
             .flatMap((tweet) =>
@@ -123,7 +147,9 @@ export const Profile = () => {
     }, [allTweets, profile]);
 
     const likedTweets = useMemo(() => {
-        if (!allTweets || !profile) return [];
+        if (!allTweets || !profile) {
+            return [];
+        }
 
         return allTweets
             .filter((tweet) =>
@@ -140,10 +166,18 @@ export const Profile = () => {
         return <Alert severity="warning">Usuário não autenticado.</Alert>;
     }
 
-    if (isProfileLoading) {
+    if (isProfileLoading || (isProfileFetching && !profile)) {
         return (
-            <Box sx={{ display: "flex", justifyContent: "center", py: 5 }}>
-                <CircularProgress />
+            <Box
+                component="output"
+                aria-label="Carregando perfil"
+                sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    py: 5,
+                }}
+            >
+                <CircularProgress size={32} />
             </Box>
         );
     }
@@ -154,320 +188,79 @@ export const Profile = () => {
         );
     }
 
-    const formatDate = (date: string) =>
-        new Intl.DateTimeFormat("pt-BR", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-        }).format(new Date(date));
+    const tabContents = [
+        <ProfileTweets
+            key="tweets"
+            tweets={profile.tweets}
+            isOwnProfile={isOwnProfile}
+        />,
 
-    const renderReplies = () => {
-        if (isActivityLoading) {
-            return (
-                <Box sx={{ display: "flex", justifyContent: "center", py: 5 }}>
-                    <CircularProgress />
-                </Box>
-            );
-        }
+        <ProfileReplies
+            key="replies"
+            replies={userReplies}
+            isOwnProfile={isOwnProfile}
+            isLoading={isActivityLoading}
+            isError={isActivityError}
+        />,
 
-        if (isActivityError) {
-            return (
-                <Alert severity="error" sx={{ m: 2 }}>
-                    Não foi possível carregar as respostas.
-                </Alert>
-            );
-        }
+        <ProfileMedia key="media" />,
 
-        if (userReplies.length === 0) {
-            return (
-                <Box sx={{ px: 3, py: 3, textAlign: "center" }}>
-                    <Typography variant="h5" sx={{ fontWeight: "bold", mb: 1 }}>
-                        {isOwnProfile
-                            ? "Você ainda não respondeu a nenhum tweet"
-                            : "Este usuário ainda não respondeu a nenhum tweet"}
-                    </Typography>
-
-                    <Typography color="text.secondary">
-                        Quando houver respostas, elas serão exibidas aqui.
-                    </Typography>
-                </Box>
-            );
-        }
-
-        return userReplies.map((reply) => (
-            <Box
-                key={reply.id}
-                sx={{
-                    display: "flex",
-                    gap: 2,
-                    p: 2,
-                    borderBottom: 1,
-                    borderColor: "divider",
-                }}
-            >
-                <UserAvatar
-                    src={reply.author.imageUrl}
-                    name={reply.author.name}
-                    sx={{ width: 48, height: 48 }}
-                />
-
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Stack
-                        direction="row"
-                        spacing={1}
-                        sx={{
-                            flexWrap: "wrap",
-                            alignItems: "center",
-                        }}
-                    >
-                        <Typography
-                            variant="subtitle2"
-                            sx={{ fontWeight: "bold" }}
-                        >
-                            {reply.author.name}
-                        </Typography>
-
-                        <Typography variant="body2" color="text.secondary">
-                            @{reply.author.username} ·{" "}
-                            {formatDate(reply.createdAt)}
-                        </Typography>
-                    </Stack>
-
-                    <Typography sx={{ mt: 1, overflowWrap: "anywhere" }}>
-                        {reply.content}
-                    </Typography>
-
-                    <Typography
-                        variant="caption"
-                        color="text.secondary"
-                        sx={{ display: "block", mt: 1 }}
-                    >
-                        Em resposta a @{reply.originalTweet.author.username}
-                    </Typography>
-                </Box>
-            </Box>
-        ));
-    };
-
-    const renderMedia = () => (
-        <Box sx={{ px: 3, py: 3, textAlign: "center" }}>
-            <Typography variant="h5" sx={{ fontWeight: "bold", mb: 1 }}>
-                Luzes, câmera... anexos!
-            </Typography>
-
-            <Typography color="text.secondary">
-                Quando você enviar Tweets com fotos ou vídeos, eles serão
-                exibidos aqui.
-            </Typography>
-        </Box>
-    );
-
-    const renderLikes = () => {
-        if (isActivityLoading) {
-            return (
-                <Box sx={{ display: "flex", justifyContent: "center", py: 5 }}>
-                    <CircularProgress />
-                </Box>
-            );
-        }
-
-        if (isActivityError) {
-            return (
-                <Alert severity="error" sx={{ m: 2 }}>
-                    Não foi possível carregar as curtidas.
-                </Alert>
-            );
-        }
-
-        if (likedTweets.length === 0) {
-            return (
-                <Box sx={{ px: 3, py: 3, textAlign: "center" }}>
-                    <Typography variant="h5" sx={{ fontWeight: "bold", mb: 1 }}>
-                        {isOwnProfile
-                            ? "Você ainda não tem nenhuma curtida"
-                            : "Este usuário ainda não tem nenhuma curtida"}
-                    </Typography>
-
-                    <Typography color="text.secondary">
-                        Toque no coração em qualquer Tweet para demonstrar
-                        afeto. Quando você realizar essa ação, o resultado
-                        aparece aqui.
-                    </Typography>
-                </Box>
-            );
-        }
-
-        return likedTweets.map((tweet) => (
-            <TweetCard key={tweet.id} tweet={tweet} />
-        ));
-    };
+        <ProfileLikes
+            key="likes"
+            tweets={likedTweets}
+            isOwnProfile={isOwnProfile}
+            isLoading={isActivityLoading}
+            isError={isActivityError}
+        />,
+    ];
 
     return (
         <Stack spacing={0}>
-            {/* Cabeçalho do perfil */}
-            <Box sx={{ px: 2, py: 3 }}>
-                <Stack spacing={2}>
-                    <UserAvatar
-                        src={profile.imageUrl}
-                        name={profile.name}
-                        sx={{ width: 84, height: 84 }}
-                    />
+            <ProfileHeader
+                profile={profile}
+                isOwnProfile={isOwnProfile}
+                isFollowing={isFollowing}
+                isFollowLoading={isActionLoading}
+                canManageFollow={canManageFollow}
+                onBack={handleBack}
+                onFollowToggle={handleFollowToggle}
+            />
 
-                    <Box>
-                        <Typography
-                            component="h1"
-                            variant="h5"
-                            sx={{ fontWeight: "bold" }}
-                        >
-                            {profile.name}
-                        </Typography>
-
-                        <Typography color="text.secondary">
-                            @{profile.username}
-                        </Typography>
-                    </Box>
-
-                    <Stack
-                        direction="row"
-                        spacing={2}
-                        useFlexGap
-                        sx={{ flexWrap: "wrap" }}
-                    >
-                        <Typography>
-                            <Typography
-                                component="span"
-                                sx={{ fontWeight: "bold" }}
-                            >
-                                {profile.tweets.length}
-                            </Typography>{" "}
-                            {profile.tweets.length === 1 ? "tweet" : "tweets"}
-                        </Typography>
-
-                        <Typography>
-                            <Typography
-                                component="span"
-                                sx={{ fontWeight: "bold" }}
-                            >
-                                {profile.followers.length}
-                            </Typography>{" "}
-                            {profile.followers.length === 1
-                                ? "seguidor"
-                                : "seguidores"}
-                        </Typography>
-
-                        <Typography>
-                            <Typography
-                                component="span"
-                                sx={{ fontWeight: "bold" }}
-                            >
-                                {profile.following.length}
-                            </Typography>{" "}
-                            seguindo
-                        </Typography>
-                    </Stack>
-
-                    {!isOwnProfile && (
-                        <Box>
-                            {isFollowersLoading ? (
-                                <CircularProgress size={24} />
-                            ) : isFollowersError ? (
-                                <Alert severity="error">
-                                    Não foi possível carregar seus
-                                    relacionamentos.
-                                </Alert>
-                            ) : (
-                                <Button
-                                    variant={
-                                        isFollowing ? "outlined" : "contained"
-                                    }
-                                    onClick={handleFollowToggle}
-                                    disabled={isActionLoading}
-                                >
-                                    {isActionLoading ? (
-                                        <CircularProgress
-                                            size={20}
-                                            color="inherit"
-                                        />
-                                    ) : isFollowing ? (
-                                        "Deixar de seguir"
-                                    ) : (
-                                        "Seguir"
-                                    )}
-                                </Button>
-                            )}
-                        </Box>
-                    )}
-
-                    {actionError && (
-                        <Alert severity="error">{actionError}</Alert>
-                    )}
-                </Stack>
-            </Box>
-
-            <Divider />
-
-            {/* Abas do perfil */}
-            <Tabs
-                value={activeTab}
-                onChange={handleTabChange}
-                variant="fullWidth"
-                aria-label="Abas do perfil"
-                sx={{
-                    minHeight: 48,
-                    "& .MuiTab-root": {
-                        minWidth: 0,
-                        flex: 1,
-                        px: {
-                            xs: 0.25,
-                            sm: 2,
-                        },
-                        fontSize: {
-                            xs: "0.65rem",
-                            sm: "0.875rem",
-                        },
-                        whiteSpace: "nowrap",
-                    },
-                }}
-            >
-                <Tab label="Tweets" />
-                <Tab label="Respostas" />
-                <Tab label="Mídia" />
-                <Tab label="Curtidas" />
-            </Tabs>
-
-            <Divider />
-
-            {/* Conteúdo da aba selecionada */}
-            {activeTab === 0 && (
-                <Stack spacing={0}>
-                    {profile.tweets.length === 0 ? (
-                        <Box sx={{ px: 3, py: 3, textAlign: "center" }}>
-                            <Typography
-                                variant="h5"
-                                sx={{ fontWeight: "bold", mb: 1 }}
-                            >
-                                Ainda não fez nenhum growtweet?
-                            </Typography>
-
-                            <Typography color="text.secondary">
-                                Não esqueça! Para que as pessoas possam
-                                interagir com as suas publicações, você
-                                precisa... publicar.
-                            </Typography>
-                        </Box>
-                    ) : (
-                        profile.tweets.map((tweet) => (
-                            <TweetCard key={tweet.id} tweet={tweet} />
-                        ))
-                    )}
-                </Stack>
+            {!isOwnProfile && isFollowersError && (
+                <Alert severity="error" sx={{ m: 2 }}>
+                    Não foi possível carregar seus relacionamentos.
+                </Alert>
             )}
 
-            {activeTab === 1 && renderReplies()}
+            {actionError && (
+                <Alert severity="error" sx={{ m: 2 }}>
+                    {actionError}
+                </Alert>
+            )}
 
-            {activeTab === 2 && renderMedia()}
+            <Divider />
 
-            {activeTab === 3 && renderLikes()}
+            <ProfileTabs activeTab={activeTab} onChange={handleTabChange} />
+
+            {tabContents.map((content, tabIndex) => (
+                <Box
+                    key={tabIndex}
+                    role="tabpanel"
+                    id={`profile-tabpanel-${tabIndex}`}
+                    aria-labelledby={`profile-tab-${tabIndex}`}
+                    hidden={activeTab !== tabIndex}
+                    tabIndex={activeTab === tabIndex ? 0 : -1}
+                    sx={{
+                        "&:focus-visible": {
+                            outline: "2px solid",
+                            outlineColor: "primary.main",
+                            outlineOffset: -2,
+                        },
+                    }}
+                >
+                    {activeTab === tabIndex && content}
+                </Box>
+            ))}
         </Stack>
     );
 };
