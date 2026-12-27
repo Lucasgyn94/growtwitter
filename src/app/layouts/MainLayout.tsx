@@ -10,6 +10,8 @@ import { Sidebar } from "../../components/shared/Sidebar";
 import { TrendsSidebar } from "../../components/shared/TrendsSidebar";
 import { MobileBottomNavigation } from "../../components/shared/MobileBottomNavigation";
 
+import { SkipLink } from "../../components/shared/SkipLink";
+
 const TweetComposerDialog = lazy(() =>
     import("../../components/shared/TweetComposerDialog").then((module) => ({
         default: module.TweetComposerDialog,
@@ -52,6 +54,7 @@ export const MainLayout = () => {
                 overflowX: "clip",
             }}
         >
+            <SkipLink targetId="main-content" />
             <Box
                 sx={{
                     display: "flex",
@@ -69,6 +72,8 @@ export const MainLayout = () => {
 
                 <Box
                     component="main"
+                    id="main-content"
+                    tabIndex={-1}
                     sx={{
                         flex: 1,
                         minWidth: 0,
@@ -78,6 +83,12 @@ export const MainLayout = () => {
                         pb: {
                             xs: "calc(64px + env(safe-area-inset-bottom))",
                             sm: 0,
+                        },
+
+                        "&:focus-visible": {
+                            outline: "2px solid",
+                            outlineColor: "primary.main",
+                            outlineOffset: -2,
                         },
                     }}
                 >
