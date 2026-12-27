@@ -101,7 +101,10 @@ export const MainLayout = () => {
                 </Box>
             </Box>
 
-            <MobileBottomNavigation onCreateTweet={handleOpenTweetDialog} />
+            <MobileBottomNavigation
+                onCreateTweet={handleOpenTweetDialog}
+                onLogout={handleLogout}
+            />
 
             <Suspense fallback={null}>
                 {isTweetDialogOpen && (

@@ -1,17 +1,7 @@
 import { useState } from "react";
 import type { MouseEvent } from "react";
 
-import UserAvatar from "../UserAvatar";
-
-import {
-    Box,
-    IconButton,
-    Menu,
-    MenuItem,
-    Stack,
-    Tooltip,
-    Typography,
-} from "@mui/material";
+import { Box, IconButton, Stack, Tooltip, Typography } from "@mui/material";
 
 import DarkModeOutlined from "@mui/icons-material/DarkModeOutlined";
 import LightModeOutlined from "@mui/icons-material/LightModeOutlined";
@@ -20,12 +10,15 @@ import MoreHoriz from "@mui/icons-material/MoreHoriz";
 import { useAppSelector } from "../../../app/store/hooks";
 import { useAppTheme } from "../../../app/providers/useAppTheme";
 
+import UserAvatar from "../UserAvatar";
+import { AccountMenu } from "../AccountMenu";
+
 interface SidebarAccountProps {
     onLogout: () => void;
 }
 
-const ACCOUNT_MENU_ID = "account-menu";
-const ACCOUNT_MENU_BUTTON_ID = "account-menu-button";
+const ACCOUNT_MENU_ID = "desktop-account-menu";
+const ACCOUNT_MENU_BUTTON_ID = "desktop-account-menu-button";
 
 export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
     const user = useAppSelector((state) => state.auth.user);
@@ -43,13 +36,30 @@ export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
         setMenuAnchor(null);
     };
 
-    const handleLogout = () => {
-        handleCloseMenu();
-        onLogout();
-    };
-
     const themeLabel =
         mode === "dark" ? "Ativar tema claro" : "Ativar tema escuro";
+
+    const iconButtonStyles = {
+        width: 36,
+        height: 36,
+        flexShrink: 0,
+        color: "text.secondary",
+
+        "& .MuiSvgIcon-root": {
+            fontSize: 20,
+        },
+
+        "&:hover": {
+            color: "text.primary",
+            backgroundColor: "action.hover",
+        },
+
+        "&:focus-visible": {
+            outline: "2px solid",
+            outlineColor: "primary.main",
+            outlineOffset: 2,
+        },
+    };
 
     return (
         <Stack
@@ -131,33 +141,12 @@ export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
                 </Tooltip>
             </Box>
 
-            {/* Alternância de tema */}
             <Tooltip title={themeLabel} placement="right">
                 <IconButton
                     onClick={toggleColorMode}
                     aria-label={themeLabel}
                     size="small"
-                    sx={{
-                        width: 36,
-                        height: 36,
-                        flexShrink: 0,
-                        color: "text.secondary",
-
-                        "& .MuiSvgIcon-root": {
-                            fontSize: 20,
-                        },
-
-                        "&:hover": {
-                            color: "text.primary",
-                            backgroundColor: "action.hover",
-                        },
-
-                        "&:focus-visible": {
-                            outline: "2px solid",
-                            outlineColor: "primary.main",
-                            outlineOffset: 2,
-                        },
-                    }}
+                    sx={iconButtonStyles}
                 >
                     {mode === "dark" ? (
                         <LightModeOutlined aria-hidden="true" />
@@ -167,7 +156,6 @@ export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
                 </IconButton>
             </Tooltip>
 
-            {/* Opções de conta */}
             <Tooltip title="Opções de conta" placement="right">
                 <IconButton
                     id={ACCOUNT_MENU_BUTTON_ID}
@@ -177,56 +165,20 @@ export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
                     aria-expanded={isMenuOpen}
                     aria-controls={isMenuOpen ? ACCOUNT_MENU_ID : undefined}
                     size="small"
-                    sx={{
-                        width: 36,
-                        height: 36,
-                        flexShrink: 0,
-                        color: "text.secondary",
-
-                        "& .MuiSvgIcon-root": {
-                            fontSize: 20,
-                        },
-
-                        "&:hover": {
-                            color: "text.primary",
-                            backgroundColor: "action.hover",
-                        },
-
-                        "&:focus-visible": {
-                            outline: "2px solid",
-                            outlineColor: "primary.main",
-                            outlineOffset: 2,
-                        },
-                    }}
+                    sx={iconButtonStyles}
                 >
                     <MoreHoriz aria-hidden="true" />
                 </IconButton>
             </Tooltip>
 
-            <Menu
+            <AccountMenu
                 id={ACCOUNT_MENU_ID}
+                buttonId={ACCOUNT_MENU_BUTTON_ID}
                 anchorEl={menuAnchor}
-                open={isMenuOpen}
                 onClose={handleCloseMenu}
-                slotProps={{
-                    list: {
-                        "aria-labelledby": ACCOUNT_MENU_BUTTON_ID,
-                    },
-                }}
-            >
-                <MenuItem
-                    onClick={handleLogout}
-                    sx={{
-                        "&:focus-visible": {
-                            outline: "2px solid",
-                            outlineColor: "primary.main",
-                            outlineOffset: -2,
-                        },
-                    }}
-                >
-                    Sair
-                </MenuItem>
-            </Menu>
+                onLogout={onLogout}
+                showThemeOption={false}
+            />
         </Stack>
     );
 };
