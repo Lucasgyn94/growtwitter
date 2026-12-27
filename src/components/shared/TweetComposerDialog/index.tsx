@@ -1,5 +1,5 @@
+import { useId, useState, type ChangeEvent } from "react";
 
-import UserAvatar from "../UserAvatar";
 import {
     Alert,
     Box,
@@ -7,14 +7,17 @@ import {
     CircularProgress,
     Dialog,
     DialogContent,
-    DialogTitle,
+    Divider,
     IconButton,
     TextField,
     Typography,
 } from "@mui/material";
+
 import CloseIcon from "@mui/icons-material/Close";
+
+import UserAvatar from "../UserAvatar";
+
 import { useAppSelector } from "../../../app/store/hooks";
-import { useState, type ChangeEvent } from "react";
 import { useCreateTweetMutation } from "../../../services/api/endpoints/tweetsApi";
 
 interface TweetComposerDialogProps {
@@ -24,6 +27,7 @@ interface TweetComposerDialogProps {
 }
 
 const MAX_TWEET_LENGTH = 300;
+const TWEET_LENGTH_WARNING = 280;
 
 export const TweetComposerDialog = ({
     open,
@@ -32,16 +36,31 @@ export const TweetComposerDialog = ({
 }: TweetComposerDialogProps) => {
     const user = useAppSelector((state) => state.auth.user);
 
+    const counterId = useId();
+
     const [content, setContent] = useState("");
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
     const [createTweet, { isLoading }] = useCreateTweetMutation();
 
+    const characterCount = content.length;
+
+    const counterColor =
+        characterCount >= MAX_TWEET_LENGTH
+            ? "error.main"
+            : characterCount >= TWEET_LENGTH_WARNING
+              ? "warning.main"
+              : "text.secondary";
+
+    const resetForm = () => {
+        setContent("");
+        setErrorMessage(null);
+    };
+
     const handleClose = () => {
         if (isLoading) return;
 
-        setContent("");
-        setErrorMessage(null);
+        resetForm();
         onClose();
     };
 
@@ -62,8 +81,9 @@ export const TweetComposerDialog = ({
                 content: trimmedContent,
             }).unwrap();
 
+            resetForm();
             onSuccess();
-            handleClose();
+            onClose();
         } catch {
             setErrorMessage(
                 "Não foi possível publicar seu tweet. Tente novamente.",
@@ -74,48 +94,85 @@ export const TweetComposerDialog = ({
     return (
         <Dialog
             open={open}
-            onClose={() => {
-                if (!isLoading) handleClose();
-            }}
-            maxWidth="sm"
+            onClose={handleClose}
+            aria-label="Criar Tweet"
+            maxWidth={false}
             fullWidth
+            slotProps={{
+                container: {
+                    sx: {
+                        alignItems: "flex-start",
+                    },
+                },
+                paper: {
+                    sx: {
+                        width: "100%",
+                        maxWidth: 454,
+                        minHeight: 236,
+                        marginX: 2,
+                        marginTop: {
+                            xs: 2,
+                            sm: "clamp(32px, 13.2vh, 132px)",
+                        },
+                        marginBottom: 2,
+                        borderRadius: "11px",
+                        bgcolor: "background.default",
+                        backgroundImage: "none",
+                        border: 1,
+                        borderColor: "divider",
+                    },
+                },
+            }}
         >
-            <DialogTitle>
-                <Box
+            <Box
+                sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    px: 1,
+                    pt: 0.5,
+                }}
+            >
+                <IconButton
+                    onClick={handleClose}
+                    disabled={isLoading}
+                    aria-label="Fechar janela de publicação"
                     sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
+                        color: "text.primary",
                     }}
                 >
-                    Criar Tweet
+                    <CloseIcon fontSize="small" />
+                </IconButton>
+            </Box>
 
-                    <IconButton
-                        onClick={handleClose}
-                        disabled={isLoading}
-                        aria-label="Fechar janela"
-                    >
-                        <CloseIcon />
-                    </IconButton>
-                </Box>
-            </DialogTitle>
-
-            <DialogContent>
+            <DialogContent
+                sx={{
+                    px: 2,
+                    pt: 0.5,
+                    pb: 1,
+                }}
+            >
                 <Box
                     sx={{
                         display: "flex",
                         alignItems: "flex-start",
                         gap: 2,
-                        paddingTop: 1,
                     }}
                 >
-                    <UserAvatar src={user?.imageUrl} name={user?.name} />
+                    <UserAvatar
+                        src={user?.imageUrl}
+                        name={user?.name}
+                        sx={{
+                            width: 37,
+                            height: 37,
+                            flexShrink: 0,
+                        }}
+                    />
 
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                         <TextField
                             fullWidth
                             multiline
-                            minRows={4}
+                            minRows={5}
                             maxRows={8}
                             placeholder="O que está acontecendo?"
                             value={content}
@@ -124,39 +181,68 @@ export const TweetComposerDialog = ({
                             slotProps={{
                                 input: {
                                     disableUnderline: true,
+                                    readOnly: isLoading,
+                                    sx: {
+                                        fontSize: 14,
+                                        fontWeight: 500,
+                                    },
+                                },
+                                htmlInput: {
+                                    maxLength: MAX_TWEET_LENGTH,
+                                    "aria-label": "Conteúdo da publicação",
+                                    "aria-describedby": counterId,
+                                },
+                            }}
+                            sx={{
+                                mt: 3,
+                                "& textarea::placeholder": {
+                                    color: "text.secondary",
+                                    opacity: 1,
                                 },
                             }}
                         />
 
                         {errorMessage && (
-                            <Alert severity="error" sx={{ marginTop: 2 }}>
+                            <Alert severity="error" sx={{ mt: 2 }}>
                                 {errorMessage}
                             </Alert>
                         )}
+
+                        <Divider sx={{ mt: 1, mb: 1 }} />
 
                         <Box
                             sx={{
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "space-between",
-                                marginTop: 2,
+                                gap: 1,
                             }}
                         >
                             <Typography
+                                id={counterId}
                                 variant="caption"
-                                color="text.secondary"
+                                color={counterColor}
+                                sx={{
+                                    fontVariantNumeric: "tabular-nums",
+                                }}
                             >
-                                {content.length}/{MAX_TWEET_LENGTH}
+                                {characterCount}/{MAX_TWEET_LENGTH}
                             </Typography>
 
                             <Button
                                 variant="contained"
                                 onClick={handleSubmit}
                                 disabled={!content.trim() || isLoading}
+                                disableElevation
                                 sx={{
-                                    borderRadius: 5,
+                                    minWidth: 70,
+                                    minHeight: 29,
+                                    px: 2,
+                                    py: 0.5,
+                                    borderRadius: "14.5px",
                                     textTransform: "none",
-                                    fontWeight: "bold",
+                                    fontSize: 12,
+                                    fontWeight: 700,
                                 }}
                             >
                                 {isLoading ? (
@@ -169,12 +255,15 @@ export const TweetComposerDialog = ({
                                         }}
                                     >
                                         <CircularProgress
-                                            size={20}
+                                            size={16}
                                             color="inherit"
                                             aria-hidden="true"
                                         />
 
-                                        <Typography variant="body2">
+                                        <Typography
+                                            component="span"
+                                            variant="inherit"
+                                        >
                                             Publicando...
                                         </Typography>
                                     </Box>
