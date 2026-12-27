@@ -1,4 +1,3 @@
-
 import { useId, useState } from "react";
 
 import UserAvatar from "../UserAvatar";
@@ -32,16 +31,14 @@ interface ReplyDialogProps {
 }
 
 const MAX_LENGTH = 300;
+const WARNING_LENGTH = 280;
 
-const ReplyDialog = ({
-    tweet,
-    open,
-    onClose,
-    onSuccess,
-}: ReplyDialogProps) => {
+const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
     const authUser = useAppSelector((state) => state.auth.user);
 
     const replyDialogTitleId = useId();
+    const counterId = useId();
+    const errorId = useId();
 
     const [content, setContent] = useState("");
     const [error, setError] = useState("");
@@ -56,11 +53,24 @@ const ReplyDialog = ({
         }).format(new Date(date));
     };
 
+    const characterCount = content.length;
+
+    const counterColor =
+        characterCount >= MAX_LENGTH
+            ? "error.main"
+            : characterCount >= WARNING_LENGTH
+              ? "warning.main"
+              : "text.secondary";
+
+    const resetForm = () => {
+        setContent("");
+        setError("");
+    };
+
     const handleClose = () => {
         if (isLoading) return;
 
-        setContent("");
-        setError("");
+        resetForm();
         onClose();
     };
 
@@ -85,17 +95,14 @@ const ReplyDialog = ({
                 replyTo: tweet.id,
             }).unwrap();
 
-            setContent("");
-            setError("");
+            resetForm();
 
             onSuccess();
             onClose();
         } catch (error) {
             console.error("Erro ao publicar resposta:", error);
 
-            setError(
-                "Não foi possível publicar a resposta. Tente novamente.",
-            );
+            setError("Não foi possível publicar a resposta. Tente novamente.");
         }
     };
 
@@ -104,40 +111,99 @@ const ReplyDialog = ({
             open={open}
             onClose={handleClose}
             fullWidth
-            maxWidth="sm"
+            maxWidth={false}
             aria-labelledby={replyDialogTitleId}
+            slotProps={{
+                container: {
+                    sx: {
+                        alignItems: "flex-start",
+                    },
+                },
+                paper: {
+                    sx: {
+                        width: "100%",
+                        maxWidth: 454,
+                        marginX: 2,
+                        marginTop: {
+                            xs: 2,
+                            sm: "clamp(32px, 13.2vh, 132px)",
+                        },
+                        marginBottom: 2,
+                        borderRadius: "11px",
+                        bgcolor: "background.default",
+                        backgroundImage: "none",
+                        border: 1,
+                        borderColor: "divider",
+                        maxHeight: {
+                            xs: "calc(100dvh - 32px)",
+                            sm: "calc(100dvh - clamp(32px, 13.2vh, 132px) - 16px)",
+                        },
+                    },
+                },
+            }}
         >
             <DialogTitle
-                id={replyDialogTitleId}
                 sx={{
                     display: "flex",
                     alignItems: "center",
-                    justifyContent: "space-between",
+                    paddingX: 1,
+                    paddingY: 0.5,
                 }}
             >
-                Responder
+                <Box
+                    component="span"
+                    id={replyDialogTitleId}
+                    sx={{
+                        position: "absolute",
+                        width: "1px",
+                        height: "1px",
+                        padding: 0,
+                        margin: "-1px",
+                        overflow: "hidden",
+                        clip: "rect(0, 0, 0, 0)",
+                        whiteSpace: "nowrap",
+                        border: 0,
+                    }}
+                >
+                    Responder publicação
+                </Box>
 
                 <IconButton
                     onClick={handleClose}
                     disabled={isLoading}
-                    aria-label="Fechar"
+                    aria-label="Fechar janela de resposta"
+                    sx={{
+                        color: "text.primary",
+                    }}
                 >
-                    <CloseIcon />
+                    <CloseIcon fontSize="small" />
                 </IconButton>
             </DialogTitle>
 
-            <DialogContent>
+            <DialogContent
+                sx={{
+                    px: 2,
+                    pt: 1,
+                    pb: 1.5,
+                }}
+            >
                 {/* Publicação original */}
                 <Box
                     sx={{
                         display: "flex",
-                        gap: 2,
-                        py: 2,
+                        alignItems: "flex-start",
+                        gap: 1.5,
+                        py: 1,
                     }}
                 >
                     <UserAvatar
                         src={tweet.author.imageUrl}
                         name={tweet.author.name}
+                        sx={{
+                            width: 37,
+                            height: 37,
+                            flexShrink: 0,
+                        }}
                     />
 
                     <Box
@@ -149,26 +215,50 @@ const ReplyDialog = ({
                         <Box
                             sx={{
                                 display: "flex",
+                                alignItems: "baseline",
                                 flexWrap: "wrap",
-                                gap: 1,
+                                columnGap: 0.75,
+                                rowGap: 0.25,
                             }}
                         >
-                            <Typography sx={{ fontWeight: "bold" }}>
+                            <Typography
+                                sx={{
+                                    fontSize: 14,
+                                    fontWeight: 700,
+                                    color: "text.primary",
+                                    overflowWrap: "anywhere",
+                                }}
+                            >
                                 {tweet.author.name}
                             </Typography>
 
-                            <Typography color="text.secondary">
+                            <Typography
+                                sx={{
+                                    fontSize: 13,
+                                    color: "text.secondary",
+                                    overflowWrap: "anywhere",
+                                }}
+                            >
                                 @{tweet.author.username}
                             </Typography>
 
-                            <Typography color="text.secondary">
+                            <Typography
+                                sx={{
+                                    fontSize: 13,
+                                    color: "text.secondary",
+                                }}
+                            >
                                 · {formattedDate(tweet.createdAt)}
                             </Typography>
                         </Box>
 
                         <Typography
                             sx={{
-                                mt: 1,
+                                mt: 0.5,
+                                fontSize: 14,
+                                lineHeight: 1.5,
+                                color: "text.primary",
+                                whiteSpace: "pre-wrap",
                                 overflowWrap: "anywhere",
                             }}
                         >
@@ -177,19 +267,25 @@ const ReplyDialog = ({
                     </Box>
                 </Box>
 
-                <Divider />
+                <Divider sx={{ my: 1 }} />
 
                 {/* Formulário de resposta */}
                 <Box
                     sx={{
                         display: "flex",
-                        gap: 2,
-                        py: 2,
+                        alignItems: "flex-start",
+                        gap: 1.5,
+                        pt: 1,
                     }}
                 >
                     <UserAvatar
                         src={authUser?.imageUrl}
                         name={authUser?.name}
+                        sx={{
+                            width: 37,
+                            height: 37,
+                            flexShrink: 0,
+                        }}
                     />
 
                     <Box
@@ -201,50 +297,95 @@ const ReplyDialog = ({
                         <TextField
                             fullWidth
                             multiline
-                            minRows={3}
-                            maxRows={6}
+                            minRows={4}
+                            maxRows={8}
                             placeholder="Postar sua resposta"
-                            aria-label="Conteúdo da resposta"
                             value={content}
                             onChange={(event) => {
-                                setContent(event.target.value);
+                                setContent(
+                                    event.target.value.slice(0, MAX_LENGTH),
+                                );
                                 setError("");
                             }}
+                            variant="standard"
                             slotProps={{
+                                input: {
+                                    disableUnderline: true,
+                                    readOnly: isLoading,
+                                    sx: {
+                                        fontSize: 14,
+                                        fontWeight: 500,
+                                        lineHeight: 1.5,
+                                    },
+                                },
                                 htmlInput: {
                                     maxLength: MAX_LENGTH,
+                                    "aria-label": "Conteúdo da resposta",
+                                    "aria-describedby": error
+                                        ? `${counterId} ${errorId}`
+                                        : counterId,
+                                },
+                            }}
+                            sx={{
+                                "& textarea::placeholder": {
+                                    color: "text.secondary",
+                                    opacity: 1,
                                 },
                             }}
                         />
+
+                        {error && (
+                            <Alert
+                                id={errorId}
+                                severity="error"
+                                sx={{
+                                    mt: 1,
+                                    overflowWrap: "anywhere",
+                                }}
+                            >
+                                {error}
+                            </Alert>
+                        )}
+
+                        <Divider sx={{ mt: 1.5, mb: 1 }} />
 
                         <Box
                             sx={{
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "space-between",
-                                mt: 1,
-                                gap: 2,
+                                flexWrap: "wrap",
+                                gap: 1,
                             }}
                         >
                             <Typography
-                                variant="body2"
-                                color={
-                                    content.length >= MAX_LENGTH
-                                        ? "error"
-                                        : "text.secondary"
-                                }
+                                id={counterId}
+                                variant="caption"
+                                sx={{
+                                    color: counterColor,
+                                    fontVariantNumeric: "tabular-nums",
+                                }}
                             >
-                                {content.length}/{MAX_LENGTH}
+                                {characterCount}/{MAX_LENGTH}
                             </Typography>
 
                             <Button
                                 variant="contained"
                                 onClick={handleSubmit}
                                 disabled={
-                                    isLoading ||
-                                    !content.trim() ||
-                                    !authUser
+                                    isLoading || !content.trim() || !authUser
                                 }
+                                disableElevation
+                                aria-busy={isLoading}
+                                sx={{
+                                    minHeight: 30,
+                                    px: 2,
+                                    py: 0.5,
+                                    borderRadius: "999px",
+                                    textTransform: "none",
+                                    fontSize: 12,
+                                    fontWeight: 700,
+                                }}
                             >
                                 {isLoading ? (
                                     <Box
@@ -256,13 +397,19 @@ const ReplyDialog = ({
                                         }}
                                     >
                                         <CircularProgress
-                                            size={18}
+                                            size={14}
                                             color="inherit"
                                             aria-hidden="true"
                                         />
 
-                                        <Typography variant="body2">
-                                            Enviando resposta...
+                                        <Typography
+                                            component="span"
+                                            sx={{
+                                                fontSize: "inherit",
+                                                fontWeight: "inherit",
+                                            }}
+                                        >
+                                            Respondendo...
                                         </Typography>
                                     </Box>
                                 ) : (
@@ -270,12 +417,6 @@ const ReplyDialog = ({
                                 )}
                             </Button>
                         </Box>
-
-                        {error && (
-                            <Alert severity="error" sx={{ mt: 2 }}>
-                                {error}
-                            </Alert>
-                        )}
                     </Box>
                 </Box>
             </DialogContent>
