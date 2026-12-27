@@ -54,10 +54,7 @@ export const MainLayout = () => {
                 sx={{
                     display: "flex",
                     width: "100%",
-                    maxWidth: {
-                        xs: "100%",
-                        xl: 1600,
-                    },
+                    maxWidth: 1170,
                     minHeight: "100vh",
                     mx: "auto",
                     justifyContent: "center",
@@ -73,10 +70,7 @@ export const MainLayout = () => {
                     sx={{
                         flex: 1,
                         minWidth: 0,
-                        maxWidth: {
-                            xs: 600,
-                            xl: 850,
-                        },
+                        maxWidth: 600,
                         borderRight: 1,
                         borderColor: "divider",
                         pb: {
@@ -89,7 +83,6 @@ export const MainLayout = () => {
                 </Box>
 
                 <Box
-                    component="aside"
                     sx={{
                         display: {
                             xs: "none",

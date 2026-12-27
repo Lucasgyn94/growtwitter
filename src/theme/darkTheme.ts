@@ -16,7 +16,7 @@ export const darkTheme = createTheme({
         },
         text: {
             primary: "#F2F2F2",
-            secondary: "#626161",
+            secondary: "#8B98A5",
         },
     },
 });
