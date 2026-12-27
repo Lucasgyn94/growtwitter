@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -8,6 +8,7 @@ import {
     Box,
     Button,
     CircularProgress,
+    Link,
     TextField,
     Typography,
 } from "@mui/material";
@@ -24,11 +25,32 @@ import { useLoginMutation } from "../../services/api/endpoints/authApi";
 import { useAppDispatch } from "../../app/store/hooks";
 import { setCredentials } from "../../app/store/slices/authSlice";
 
+interface LoginLocationState {
+    registrationSuccess?: boolean;
+    username?: string;
+}
+
 export const Login = () => {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const dispatch = useAppDispatch();
+
+    const locationState = location.state as LoginLocationState | null;
+
+    const registrationSuccess = locationState?.registrationSuccess === true;
+
+    const registeredUsername =
+        registrationSuccess && typeof locationState?.username === "string"
+            ? locationState.username
+            : "";
+
     const [loginError, setLoginError] = useState<string | null>(null);
 
-    const navigate = useNavigate();
-    const dispatch = useAppDispatch();
+    const [successMessage, setSuccessMessage] = useState<string | null>(
+        registrationSuccess
+            ? "Conta criada com sucesso! Entre com suas credenciais."
+            : null,
+    );
 
     const [login, { isLoading }] = useLoginMutation();
 
@@ -39,15 +61,25 @@ export const Login = () => {
     } = useForm<LoginFormData>({
         resolver: zodResolver(loginSchema),
         defaultValues: {
-            username: "",
+            username: registeredUsername,
             password: "",
         },
     });
 
     const isBusy = isLoading || isSubmitting;
 
+    useEffect(() => {
+        if (registrationSuccess) {
+            navigate("/login", {
+                replace: true,
+                state: null,
+            });
+        }
+    }, [registrationSuccess, navigate]);
+
     const onSubmit = async (data: LoginFormData) => {
         setLoginError(null);
+        setSuccessMessage(null);
 
         try {
             const response = await login(data).unwrap();
@@ -149,6 +181,16 @@ export const Login = () => {
                     </Typography>
                 </Box>
 
+                {successMessage && (
+                    <Alert
+                        severity="success"
+                        onClose={() => setSuccessMessage(null)}
+                        closeText="Fechar mensagem"
+                    >
+                        {successMessage}
+                    </Alert>
+                )}
+
                 {loginError && <Alert severity="error">{loginError}</Alert>}
 
                 <TextField
@@ -205,6 +247,26 @@ export const Login = () => {
                 >
                     {isBusy ? "Entrando..." : "Entrar"}
                 </Button>
+
+                <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{
+                        textAlign: "center",
+                    }}
+                >
+                    Ainda não possui uma conta?{" "}
+                    <Link
+                        component={RouterLink}
+                        to="/register"
+                        underline="hover"
+                        sx={{
+                            fontWeight: 700,
+                        }}
+                    >
+                        Cadastre-se
+                    </Link>
+                </Typography>
             </Box>
         </AuthLayout>
     );

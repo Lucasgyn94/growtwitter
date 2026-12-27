@@ -1,4 +1,3 @@
-
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 
@@ -9,6 +8,12 @@ import { GuestRoute } from "./GuestRoute";
 const Login = lazy(() =>
     import("../../pages/Login").then((module) => ({
         default: module.Login,
+    })),
+);
+
+const Register = lazy(() =>
+    import("../../pages/Register").then((module) => ({
+        default: module.Register,
     })),
 );
 
@@ -36,6 +41,15 @@ export const AppRoutes = () => {
                         element={
                             <GuestRoute>
                                 <Login />
+                            </GuestRoute>
+                        }
+                    />
+
+                    <Route
+                        path="/register"
+                        element={
+                            <GuestRoute>
+                                <Register />
                             </GuestRoute>
                         }
                     />

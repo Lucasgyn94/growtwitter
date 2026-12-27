@@ -19,6 +19,26 @@ export interface LoginResponse {
     };
 }
 
+export interface RegisterRequest {
+    name: string;
+    username: string;
+    password: string;
+    imageUrl?: string;
+}
+
+export interface RegisterResponse {
+    success: boolean;
+    message: string;
+    data: {
+        id: string;
+        name: string;
+        username: string;
+        imageUrl: string | null;
+        createdAt: string;
+        updatedAt: string;
+    };
+}
+
 export const authApi = api.injectEndpoints({
     endpoints: (builder) => ({
         login: builder.mutation<LoginResponse, LoginRequest>({
@@ -28,7 +48,15 @@ export const authApi = api.injectEndpoints({
                 body: credentials,
             }),
         }),
+
+        register: builder.mutation<RegisterResponse, RegisterRequest>({
+            query: (userData) => ({
+                url: "/auth/register",
+                method: "POST",
+                body: userData,
+            }),
+        }),
     }),
 });
 
-export const { useLoginMutation } = authApi;
+export const { useLoginMutation, useRegisterMutation } = authApi;
