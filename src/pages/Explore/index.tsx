@@ -1,436 +1,132 @@
-import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import UserAvatar from "../../components/shared/UserAvatar";
-import type { FollowUser } from "../../services/api/endpoints/usersApi";
+import { useState } from "react";
+import type { SyntheticEvent } from "react";
 
-import {
-    Alert,
-    Box,
-    Button,
-    Card,
-    CardContent,
-    CircularProgress,
-    InputAdornment,
-    Stack,
-    TextField,
-    Typography,
-} from "@mui/material";
+import { Box, Tab, Tabs, Typography } from "@mui/material";
 
-import SearchIcon from "@mui/icons-material/Search";
+import { ExploreTrends } from "./components/ExploreTrends";
+import { ExplorePeople } from "./components/ExplorePeople";
 
-import { useAppSelector } from "../../app/store/hooks";
-import {
-    useFollowUserMutation,
-    useGetFollowersQuery,
-    useGetUsersQuery,
-    useUnfollowUserMutation,
-} from "../../services/api/endpoints/usersApi";
+const EXPLORE_TABS = {
+    FOR_YOU: 0,
+    PEOPLE: 1,
+} as const;
 
 export const Explore = () => {
-    const navigate = useNavigate();
+    const [activeTab, setActiveTab] = useState<number>(EXPLORE_TABS.FOR_YOU);
 
-    const authUser = useAppSelector((state) => state.auth.user);
+    const [hasVisitedPeople, setHasVisitedPeople] = useState(false);
 
-    const [search, setSearch] = useState("");
-    const [actionError, setActionError] = useState<string | null>(null);
+    const handleTabChange = (_event: SyntheticEvent, newValue: number) => {
+        setActiveTab(newValue);
 
-    // Consulta os usuários disponíveis.
-    const {
-        data: users,
-        isLoading: isUsersLoading,
-        isFetching: isUsersFetching,
-        isError: isUsersError,
-        refetch: refetchUsers,
-    } = useGetUsersQuery();
-
-    // Consulta os relacionamentos do usuário autenticado.
-    const {
-        data: followersData,
-        isLoading: isFollowersLoading,
-        isFetching: isFollowersFetching,
-        isError: isFollowersError,
-        refetch: refetchFollowers,
-    } = useGetFollowersQuery();
-
-    // Mutação para seguir um usuário.
-    const [followUser, { isLoading: isFollowingLoading }] =
-        useFollowUserMutation();
-
-    // Mutação para deixar de seguir um usuário.
-    const [unfollowUser, { isLoading: isUnfollowingLoading }] =
-        useUnfollowUserMutation();
-
-    const isActionLoading = isFollowingLoading || isUnfollowingLoading;
-
-    // Verifica se os relacionamentos estão disponíveis.
-    const canManageFollow = Boolean(followersData) && !isFollowersError;
-
-    // Filtra os usuários de acordo com a pesquisa.
-    const filteredUsers = useMemo(() => {
-        if (!users) {
-            return [];
-        }
-
-        const normalizedSearch = search.trim().toLowerCase();
-        const normalizedUsernameSearch = normalizedSearch.replace(/^@+/, "");
-
-        return users.filter((user) => {
-            const isNotCurrentUser = user.id !== authUser?.id;
-
-            const matchesSearch =
-                user.name.toLowerCase().includes(normalizedSearch) ||
-                user.username.toLowerCase().includes(normalizedUsernameSearch);
-
-            return isNotCurrentUser && matchesSearch;
-        });
-    }, [users, search, authUser?.id]);
-
-    // Alterna o relacionamento de seguir/deixar de seguir.
-    const handleFollowToggle = async (user: FollowUser) => {
-        if (
-            !authUser?.id ||
-            !followersData ||
-            isFollowersError ||
-            isActionLoading
-        ) {
-            return;
-        }
-
-        setActionError(null);
-
-        const isFollowing = followersData.followings.some(
-            (following) => following.id === user.id,
-        );
-
-        try {
-            if (isFollowing) {
-                await unfollowUser({
-                    userId: user.id,
-                    currentUserId: authUser.id,
-                    user,
-                }).unwrap();
-            } else {
-                await followUser({
-                    userId: user.id,
-                    currentUserId: authUser.id,
-                    user,
-                }).unwrap();
-            }
-        } catch {
-            setActionError(
-                "Não foi possível atualizar o relacionamento. Tente novamente.",
-            );
+        if (newValue === EXPLORE_TABS.PEOPLE) {
+            setHasVisitedPeople(true);
         }
     };
 
-    // Carregamento inicial das consultas.
-    if (isUsersLoading || isFollowersLoading) {
-        return (
-            <Box
-                component="output"
-                aria-live="polite"
-                sx={{
-                    display: "flex",
-                    justifyContent: "center",
-                    py: 5,
-                }}
-            >
-                <CircularProgress aria-label="Carregando usuários" />
-
-                <Typography
-                    sx={{
-                        position: "absolute",
-                        width: 1,
-                        height: 1,
-                        overflow: "hidden",
-                        clip: "rect(0, 0, 0, 0)",
-                        whiteSpace: "nowrap",
-                    }}
-                >
-                    Carregando usuários...
-                </Typography>
-            </Box>
-        );
-    }
-
     return (
-        <Stack
-            spacing={{ xs: 2, sm: 3 }}
-            sx={{
-                p: { xs: 2, sm: 3 },
-                width: "100%",
-                boxSizing: "border-box",
-            }}
-        >
-            {/* Cabeçalho */}
-            <Box>
+        <Box>
+            {/* Cabeçalho da página */}
+            <Box component="header" sx={{ p: 2 }}>
                 <Typography
                     component="h1"
                     variant="h5"
-                    sx={{ fontWeight: "bold" }}
+                    sx={{
+                        fontWeight: "bold",
+                        lineHeight: 1.3,
+                    }}
                 >
                     Explorar
                 </Typography>
-
-                <Typography color="text.secondary">
-                    Descubra pessoas e encontre novos perfis.
-                </Typography>
             </Box>
 
-            {/* Pesquisa */}
-            <TextField
-                fullWidth
-                size="small"
-                placeholder="Buscar por nome ou username"
-                aria-label="Buscar usuários por nome ou nome de usuário"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                slotProps={{
-                    input: {
-                        startAdornment: (
-                            <InputAdornment position="start">
-                                <SearchIcon color="action" aria-hidden="true" />
-                            </InputAdornment>
-                        ),
+            {/* Navegação entre as abas */}
+            <Tabs
+                value={activeTab}
+                onChange={handleTabChange}
+                variant="fullWidth"
+                aria-label="Conteúdos da página Explorar"
+                sx={{
+                    borderBottom: 1,
+                    borderColor: "divider",
+
+                    "& .MuiTab-root": {
+                        minHeight: 52,
+                        textTransform: "none",
+                        fontWeight: 500,
+                        fontSize: "0.9375rem",
+                        color: "text.secondary",
+
+                        "&:hover": {
+                            backgroundColor: "action.hover",
+                        },
+
+                        "&.Mui-selected": {
+                            fontWeight: "bold",
+                            color: "text.primary",
+                        },
+
+                        "&:focus-visible": {
+                            outline: "2px solid",
+                            outlineColor: "primary.main",
+                            outlineOffset: -2,
+                        },
+                    },
+
+                    "& .MuiTabs-indicator": {
+                        height: 3,
+                        borderRadius: "3px 3px 0 0",
                     },
                 }}
-            />
+            >
+                <Tab
+                    label="Para você"
+                    id="explore-tab-0"
+                    aria-controls="explore-tabpanel-0"
+                />
 
-            {/* Erro ao carregar usuários */}
-            {isUsersError && (
-                <Alert
-                    severity="error"
-                    action={
-                        <Button
-                            color="inherit"
-                            size="small"
-                            onClick={refetchUsers}
-                            disabled={isUsersFetching}
-                            startIcon={
-                                isUsersFetching ? (
-                                    <CircularProgress
-                                        size={14}
-                                        color="inherit"
-                                    />
-                                ) : undefined
-                            }
-                        >
-                            {isUsersFetching
-                                ? "Tentando..."
-                                : "Tentar novamente"}
-                        </Button>
-                    }
-                >
-                    Não foi possível carregar os usuários.
-                </Alert>
-            )}
+                <Tab
+                    label="Pessoas"
+                    id="explore-tab-1"
+                    aria-controls="explore-tabpanel-1"
+                />
+            </Tabs>
 
-            {/* Erro ao carregar relacionamentos */}
-            {isFollowersError && (
-                <Alert
-                    severity="error"
-                    action={
-                        <Button
-                            color="inherit"
-                            size="small"
-                            onClick={refetchFollowers}
-                            disabled={isFollowersFetching}
-                            startIcon={
-                                isFollowersFetching ? (
-                                    <CircularProgress
-                                        size={14}
-                                        color="inherit"
-                                    />
-                                ) : undefined
-                            }
-                        >
-                            {isFollowersFetching
-                                ? "Tentando..."
-                                : "Tentar novamente"}
-                        </Button>
-                    }
-                >
-                    Não foi possível verificar os usuários que você segue.
-                </Alert>
-            )}
+            {/* Painel de assuntos do momento */}
+            <Box
+                role="tabpanel"
+                id="explore-tabpanel-0"
+                aria-labelledby="explore-tab-0"
+                hidden={activeTab !== EXPLORE_TABS.FOR_YOU}
+                tabIndex={activeTab === EXPLORE_TABS.FOR_YOU ? 0 : -1}
+                sx={{
+                    "&:focus-visible": {
+                        outline: "2px solid",
+                        outlineColor: "primary.main",
+                        outlineOffset: -2,
+                    },
+                }}
+            >
+                <ExploreTrends />
+            </Box>
 
-            {/* Erro nas operações de relacionamento */}
-            {actionError && (
-                <Alert severity="error" onClose={() => setActionError(null)}>
-                    {actionError}
-                </Alert>
-            )}
-
-            {/* Atualização em segundo plano */}
-            {(isUsersFetching || isFollowersFetching) && (
-                <Box
-                    component="output"
-                    aria-live="polite"
-                    sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 1,
-                    }}
-                >
-                    <CircularProgress size={16} />
-
-                    <Typography variant="caption" color="text.secondary">
-                        Atualizando informações...
-                    </Typography>
-                </Box>
-            )}
-
-            {/* Lista de usuários */}
-            {!isUsersError && users && filteredUsers.length === 0 ? (
-                <Alert severity="info">
-                    {search.trim()
-                        ? "Nenhum usuário corresponde à sua pesquisa."
-                        : "Nenhum usuário disponível para explorar."}
-                </Alert>
-            ) : (
-                !isUsersError &&
-                filteredUsers.length > 0 && (
-                    <Stack spacing={2}>
-                        {filteredUsers.map((user) => {
-                            const isFollowing =
-                                followersData?.followings.some(
-                                    (following) => following.id === user.id,
-                                ) ?? false;
-
-                            return (
-                                <Card
-                                    key={user.id}
-                                    variant="outlined"
-                                    sx={{ width: "100%" }}
-                                >
-                                    <CardContent
-                                        sx={{
-                                            p: { xs: 1.5, sm: 2 },
-                                            "&:last-child": {
-                                                pb: { xs: 1.5, sm: 2 },
-                                            },
-                                        }}
-                                    >
-                                        <Stack
-                                            direction={{
-                                                xs: "column",
-                                                sm: "row",
-                                            }}
-                                            spacing={2}
-                                            sx={{
-                                                alignItems: {
-                                                    xs: "stretch",
-                                                    sm: "center",
-                                                },
-                                            }}
-                                        >
-                                            {/* Informações do usuário */}
-                                            <Stack
-                                                direction="row"
-                                                spacing={2}
-                                                sx={{
-                                                    alignItems: "center",
-                                                    minWidth: 0,
-                                                    flex: 1,
-                                                }}
-                                            >
-                                                <UserAvatar
-                                                    src={user.imageUrl}
-                                                    name={user.name}
-                                                    sx={{
-                                                        width: 52,
-                                                        height: 52,
-                                                        flexShrink: 0,
-                                                    }}
-                                                />
-
-                                                <Box
-                                                    sx={{
-                                                        flex: 1,
-                                                        minWidth: 0,
-                                                    }}
-                                                >
-                                                    <Typography
-                                                        sx={{
-                                                            fontWeight: "bold",
-                                                        }}
-                                                        noWrap
-                                                    >
-                                                        {user.name}
-                                                    </Typography>
-
-                                                    <Typography
-                                                        variant="body2"
-                                                        color="text.secondary"
-                                                        noWrap
-                                                    >
-                                                        @{user.username}
-                                                    </Typography>
-                                                </Box>
-                                            </Stack>
-
-                                            {/* Ações do usuário */}
-                                            <Stack
-                                                direction="row"
-                                                spacing={1}
-                                                sx={{
-                                                    width: {
-                                                        xs: "100%",
-                                                        sm: "auto",
-                                                    },
-                                                    justifyContent: "flex-end",
-                                                }}
-                                            >
-                                                <Button
-                                                    variant="outlined"
-                                                    size="small"
-                                                    aria-label={`Ver perfil de ${user.name}`}
-                                                    onClick={() =>
-                                                        navigate(
-                                                            `/profile/${user.id}`,
-                                                        )
-                                                    }
-                                                >
-                                                    Perfil
-                                                </Button>
-
-                                                <Button
-                                                    variant={
-                                                        isFollowing
-                                                            ? "outlined"
-                                                            : "contained"
-                                                    }
-                                                    size="small"
-                                                    disabled={
-                                                        !canManageFollow ||
-                                                        isActionLoading
-                                                    }
-                                                    aria-label={
-                                                        !canManageFollow
-                                                            ? `Ação de seguir ${user.name} indisponível`
-                                                            : isFollowing
-                                                              ? `Deixar de seguir ${user.name}`
-                                                              : `Seguir ${user.name}`
-                                                    }
-                                                    onClick={() =>
-                                                        handleFollowToggle(user)
-                                                    }
-                                                >
-                                                    {!canManageFollow
-                                                        ? "Indisponível"
-                                                        : isFollowing
-                                                          ? "Seguindo"
-                                                          : "Seguir"}
-                                                </Button>
-                                            </Stack>
-                                        </Stack>
-                                    </CardContent>
-                                </Card>
-                            );
-                        })}
-                    </Stack>
-                )
-            )}
-        </Stack>
+            {/* Painel de pesquisa de pessoas */}
+            <Box
+                role="tabpanel"
+                id="explore-tabpanel-1"
+                aria-labelledby="explore-tab-1"
+                hidden={activeTab !== EXPLORE_TABS.PEOPLE}
+                tabIndex={activeTab === EXPLORE_TABS.PEOPLE ? 0 : -1}
+                sx={{
+                    "&:focus-visible": {
+                        outline: "2px solid",
+                        outlineColor: "primary.main",
+                        outlineOffset: -2,
+                    },
+                }}
+            >
+                {hasVisitedPeople && <ExplorePeople />}
+            </Box>
+        </Box>
     );
 };
