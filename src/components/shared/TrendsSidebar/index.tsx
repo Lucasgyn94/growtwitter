@@ -1,27 +1,6 @@
 import { Box, Stack, Typography } from "@mui/material";
 
-const trends = [
-    {
-        category: "Esportes · Há 45 min",
-        title: "Assunto sobre esportes",
-    },
-    {
-        category: "Assunto do Momento em Brasil",
-        title: "Assunto do Momento",
-    },
-    {
-        category: "Música · Assunto do Momento",
-        title: "Assunto sobre Música",
-    },
-    {
-        category: "Cinema · Assunto do Momento",
-        title: "Assunto sobre Filmes e Cinema",
-    },
-    {
-        category: "Entretenimento · Assunto do Momento",
-        title: "Assunto sobre Entretenimento",
-    },
-];
+import { sidebarTrends } from "../../../features/trends/data/trends";
 
 export const TrendsSidebar = () => {
     return (
@@ -63,8 +42,8 @@ export const TrendsSidebar = () => {
                         p: 0,
                     }}
                 >
-                    {trends.map((trend) => (
-                        <Box component="li" key={trend.title}>
+                    {sidebarTrends.map((trend) => (
+                        <Box component="li" key={trend.id}>
                             <Typography
                                 component="p"
                                 variant="caption"
