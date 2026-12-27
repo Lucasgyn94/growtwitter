@@ -1,5 +1,5 @@
-
 import { api } from "../api";
+import type { RootState } from "../../../app/store";
 
 export interface TweetAuthor {
     id: string;
@@ -10,8 +10,13 @@ export interface TweetAuthor {
     updatedAt: string;
 }
 
+export type TweetLikeAuthor = Pick<
+    TweetAuthor,
+    "id" | "name" | "username" | "imageUrl"
+>;
+
 export interface TweetLike {
-    author: TweetAuthor;
+    author: TweetLikeAuthor;
     createdAt: string;
     updatedAt: string;
 }
@@ -98,6 +103,38 @@ interface UsersResponse {
     data: TweetAuthor[];
 }
 
+// Atualiza as curtidas de uma publicação no cache.
+const updateTweetLike = (
+    tweets: Tweet[],
+    tweetId: string,
+    user: TweetLikeAuthor,
+    shouldLike: boolean,
+) => {
+    const tweet = tweets.find((item) => item.id === tweetId);
+
+    if (!tweet) return;
+
+    const alreadyLiked = tweet.likes.some(
+        (like) => like.author.id === user.id,
+    );
+
+    if (shouldLike && !alreadyLiked) {
+        const now = new Date().toISOString();
+
+        tweet.likes.push({
+            author: user,
+            createdAt: now,
+            updatedAt: now,
+        });
+    }
+
+    if (!shouldLike && alreadyLiked) {
+        tweet.likes = tweet.likes.filter(
+            (like) => like.author.id !== user.id,
+        );
+    }
+}
+
 export const tweetsApi = api.injectEndpoints({
     endpoints: (builder) => ({
         createTweet: builder.mutation<CreateTweetResponse, CreateTweetRequest>({
@@ -125,6 +162,54 @@ export const tweetsApi = api.injectEndpoints({
                 method: "POST",
                 body: { tweetId },
             }),
+
+            async onQueryStarted(
+                { tweetId },
+                { dispatch, getState, queryFulfilled },
+            ) {
+                const authUser = (getState() as RootState).auth.user;
+
+                if (!authUser) return;
+
+                const patches = [
+                    dispatch(
+                        tweetsApi.util.updateQueryData(
+                            "getFeed",
+                            undefined,
+                            (draft) => {
+                                updateTweetLike(
+                                    draft.data,
+                                    tweetId,
+                                    authUser,
+                                    true,
+                                );
+                            },
+                        ),
+                    ),
+
+                    dispatch(
+                        tweetsApi.util.updateQueryData(
+                            "getForYouFeed",
+                            undefined,
+                            (draft) => {
+                                updateTweetLike(
+                                    draft,
+                                    tweetId,
+                                    authUser,
+                                    true,
+                                );
+                            },
+                        ),
+                    ),
+                ];
+
+                try {
+                    await queryFulfilled;
+                } catch {
+                    patches.forEach((patch) => patch.undo());
+                }
+            },
+
             invalidatesTags: (_result, error) =>
                 error ? [] : ["Feed", "UserProfile"],
         }),
@@ -135,6 +220,54 @@ export const tweetsApi = api.injectEndpoints({
                 method: "DELETE",
                 body: { tweetId },
             }),
+
+            async onQueryStarted(
+                { tweetId },
+                { dispatch, getState, queryFulfilled },
+            ) {
+                const authUser = (getState() as RootState).auth.user;
+
+                if (!authUser) return;
+
+                const patches = [
+                    dispatch(
+                        tweetsApi.util.updateQueryData(
+                            "getFeed",
+                            undefined,
+                            (draft) => {
+                                updateTweetLike(
+                                    draft.data,
+                                    tweetId,
+                                    authUser,
+                                    false,
+                                );
+                            },
+                        ),
+                    ),
+
+                    dispatch(
+                        tweetsApi.util.updateQueryData(
+                            "getForYouFeed",
+                            undefined,
+                            (draft) => {
+                                updateTweetLike(
+                                    draft,
+                                    tweetId,
+                                    authUser,
+                                    false,
+                                );
+                            },
+                        ),
+                    ),
+                ];
+
+                try {
+                    await queryFulfilled;
+                } catch {
+                    patches.forEach((patch) => patch.undo());
+                }
+            },
+
             invalidatesTags: (_result, error) =>
                 error ? [] : ["Feed", "UserProfile"],
         }),
@@ -149,13 +282,13 @@ export const tweetsApi = api.injectEndpoints({
                 result && !error ? ["Feed", "UserProfile"] : [],
         }),
 
-        // Feed de usuários seguidos
+        // Feed de usuários seguidos.
         getFeed: builder.query<FeedResponse, void>({
             query: () => "/feed",
             providesTags: ["Feed"],
         }),
 
-        // Feed geral: tweets de todos os usuários
+        // Feed geral: tweets de todos os usuários.
         getForYouFeed: builder.query<Tweet[], void>({
             async queryFn(_arg, _queryApi, _extraOptions, fetchWithBQ) {
                 const usersResult = await fetchWithBQ("/users");
