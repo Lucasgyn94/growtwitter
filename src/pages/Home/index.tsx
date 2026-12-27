@@ -5,6 +5,7 @@ import type { SyntheticEvent } from "react";
 import {
     Alert,
     Box,
+    Button,
     CircularProgress,
     Tab,
     Tabs,
@@ -15,6 +16,7 @@ import {
     useGetFeedQuery,
     useGetForYouFeedQuery,
 } from "../../services/api/endpoints/tweetsApi";
+
 import TweetCard from "../../components/shared/TweetCard";
 
 const Home = () => {
@@ -24,6 +26,8 @@ const Home = () => {
         data: forYouTweets,
         isLoading: isForYouLoading,
         isError: isForYouError,
+        isFetching: isForYouFetching,
+        refetch: refetchForYou,
     } = useGetForYouFeedQuery(undefined, {
         skip: activeTab !== 0,
     });
@@ -32,6 +36,8 @@ const Home = () => {
         data: followingData,
         isLoading: isFollowingLoading,
         isError: isFollowingError,
+        isFetching: isFollowingFetching,
+        refetch: refetchFollowing,
     } = useGetFeedQuery(undefined, {
         skip: activeTab !== 1,
     });
@@ -46,6 +52,17 @@ const Home = () => {
 
     const isError = activeTab === 0 ? isForYouError : isFollowingError;
 
+    const isFetching =
+        activeTab === 0 ? isForYouFetching : isFollowingFetching;
+
+    const handleRetry = () => {
+        if (activeTab === 0) {
+            refetchForYou();
+        } else {
+            refetchFollowing();
+        }
+    };
+
     return (
         <Box>
             <Box sx={{ p: 2 }}>
@@ -58,6 +75,7 @@ const Home = () => {
                 value={activeTab}
                 onChange={handleTabChange}
                 variant="fullWidth"
+                aria-label="Feeds de publicações"
             >
                 <Tab label="Para você" />
                 <Tab label="Seguindo" />
@@ -67,6 +85,7 @@ const Home = () => {
                 {isLoading && (
                     <Box
                         component="output"
+                        aria-live="polite"
                         sx={{
                             display: "flex",
                             justifyContent: "center",
@@ -74,7 +93,6 @@ const Home = () => {
                         }}
                     >
                         <CircularProgress aria-label="Carregando tweets" />
-
                         <Typography
                             sx={{
                                 position: "absolute",
@@ -91,8 +109,29 @@ const Home = () => {
                 )}
 
                 {isError && (
-                    <Alert severity="error" sx={{ m: 2 }}>
-                        Não foi possível carregar os tweets. Tente novamente.
+                    <Alert
+                        severity="error"
+                        sx={{ m: 2 }}
+                        action={
+                            <Button
+                                color="inherit"
+                                size="small"
+                                onClick={handleRetry}
+                                disabled={isFetching}
+                                startIcon={
+                                    isFetching ? (
+                                        <CircularProgress
+                                            size={14}
+                                            color="inherit"
+                                        />
+                                    ) : undefined
+                                }
+                            >
+                                {isFetching ? "Tentando..." : "Tentar novamente"}
+                            </Button>
+                        }
+                    >
+                        Não foi possível carregar os tweets.
                     </Alert>
                 )}
 

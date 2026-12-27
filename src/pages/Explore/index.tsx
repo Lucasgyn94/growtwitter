@@ -1,7 +1,7 @@
-
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import UserAvatar from "../../components/shared/UserAvatar";
+import type { FollowUser } from "../../services/api/endpoints/usersApi";
 
 import {
     Alert,
@@ -34,26 +34,38 @@ export const Explore = () => {
     const [search, setSearch] = useState("");
     const [actionError, setActionError] = useState<string | null>(null);
 
+    // Consulta os usuários disponíveis.
     const {
         data: users,
         isLoading: isUsersLoading,
+        isFetching: isUsersFetching,
         isError: isUsersError,
+        refetch: refetchUsers,
     } = useGetUsersQuery();
 
+    // Consulta os relacionamentos do usuário autenticado.
     const {
         data: followersData,
         isLoading: isFollowersLoading,
+        isFetching: isFollowersFetching,
         isError: isFollowersError,
+        refetch: refetchFollowers,
     } = useGetFollowersQuery();
 
+    // Mutação para seguir um usuário.
     const [followUser, { isLoading: isFollowingLoading }] =
         useFollowUserMutation();
 
+    // Mutação para deixar de seguir um usuário.
     const [unfollowUser, { isLoading: isUnfollowingLoading }] =
         useUnfollowUserMutation();
 
     const isActionLoading = isFollowingLoading || isUnfollowingLoading;
 
+    // Verifica se os relacionamentos estão disponíveis.
+    const canManageFollow = Boolean(followersData) && !isFollowersError;
+
+    // Filtra os usuários de acordo com a pesquisa.
     const filteredUsers = useMemo(() => {
         if (!users) {
             return [];
@@ -73,27 +85,35 @@ export const Explore = () => {
         });
     }, [users, search, authUser?.id]);
 
-    const handleFollowToggle = async (userId: string) => {
-        if (!authUser?.id || !followersData || isActionLoading) {
+    // Alterna o relacionamento de seguir/deixar de seguir.
+    const handleFollowToggle = async (user: FollowUser) => {
+        if (
+            !authUser?.id ||
+            !followersData ||
+            isFollowersError ||
+            isActionLoading
+        ) {
             return;
         }
 
         setActionError(null);
 
         const isFollowing = followersData.followings.some(
-            (user) => user.id === userId,
+            (following) => following.id === user.id,
         );
 
         try {
             if (isFollowing) {
                 await unfollowUser({
-                    userId,
+                    userId: user.id,
                     currentUserId: authUser.id,
+                    user,
                 }).unwrap();
             } else {
                 await followUser({
-                    userId,
+                    userId: user.id,
                     currentUserId: authUser.id,
+                    user,
                 }).unwrap();
             }
         } catch {
@@ -103,34 +123,33 @@ export const Explore = () => {
         }
     };
 
+    // Carregamento inicial das consultas.
     if (isUsersLoading || isFollowersLoading) {
         return (
             <Box
+                component="output"
+                aria-live="polite"
                 sx={{
                     display: "flex",
                     justifyContent: "center",
                     py: 5,
                 }}
             >
-                <CircularProgress />
+                <CircularProgress aria-label="Carregando usuários" />
+
+                <Typography
+                    sx={{
+                        position: "absolute",
+                        width: 1,
+                        height: 1,
+                        overflow: "hidden",
+                        clip: "rect(0, 0, 0, 0)",
+                        whiteSpace: "nowrap",
+                    }}
+                >
+                    Carregando usuários...
+                </Typography>
             </Box>
-        );
-    }
-
-    if (isUsersError) {
-        return (
-            <Alert severity="error" sx={{ m: 2 }}>
-                Não foi possível carregar os usuários. Tente novamente.
-            </Alert>
-        );
-    }
-
-    if (isFollowersError || !followersData) {
-        return (
-            <Alert severity="error" sx={{ m: 2 }}>
-                Não foi possível verificar os usuários que você segue.
-                Tente novamente mais tarde.
-            </Alert>
         );
     }
 
@@ -143,11 +162,13 @@ export const Explore = () => {
                 boxSizing: "border-box",
             }}
         >
+            {/* Cabeçalho */}
             <Box>
                 <Typography
                     component="h1"
                     variant="h5"
-                    sx={{ fontWeight: "bold" }}>
+                    sx={{ fontWeight: "bold" }}
+                >
                     Explorar
                 </Typography>
 
@@ -156,6 +177,7 @@ export const Explore = () => {
                 </Typography>
             </Box>
 
+            {/* Pesquisa */}
             <TextField
                 fullWidth
                 size="small"
@@ -167,144 +189,247 @@ export const Explore = () => {
                     input: {
                         startAdornment: (
                             <InputAdornment position="start">
-                                <SearchIcon color="action" />
+                                <SearchIcon color="action" aria-hidden="true" />
                             </InputAdornment>
                         ),
                     },
                 }}
             />
 
+            {/* Erro ao carregar usuários */}
+            {isUsersError && (
+                <Alert
+                    severity="error"
+                    action={
+                        <Button
+                            color="inherit"
+                            size="small"
+                            onClick={refetchUsers}
+                            disabled={isUsersFetching}
+                            startIcon={
+                                isUsersFetching ? (
+                                    <CircularProgress
+                                        size={14}
+                                        color="inherit"
+                                    />
+                                ) : undefined
+                            }
+                        >
+                            {isUsersFetching
+                                ? "Tentando..."
+                                : "Tentar novamente"}
+                        </Button>
+                    }
+                >
+                    Não foi possível carregar os usuários.
+                </Alert>
+            )}
+
+            {/* Erro ao carregar relacionamentos */}
+            {isFollowersError && (
+                <Alert
+                    severity="error"
+                    action={
+                        <Button
+                            color="inherit"
+                            size="small"
+                            onClick={refetchFollowers}
+                            disabled={isFollowersFetching}
+                            startIcon={
+                                isFollowersFetching ? (
+                                    <CircularProgress
+                                        size={14}
+                                        color="inherit"
+                                    />
+                                ) : undefined
+                            }
+                        >
+                            {isFollowersFetching
+                                ? "Tentando..."
+                                : "Tentar novamente"}
+                        </Button>
+                    }
+                >
+                    Não foi possível verificar os usuários que você segue.
+                </Alert>
+            )}
+
+            {/* Erro nas operações de relacionamento */}
             {actionError && (
                 <Alert severity="error" onClose={() => setActionError(null)}>
                     {actionError}
                 </Alert>
             )}
 
-            {filteredUsers.length === 0 ? (
+            {/* Atualização em segundo plano */}
+            {(isUsersFetching || isFollowersFetching) && (
+                <Box
+                    component="output"
+                    aria-live="polite"
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1,
+                    }}
+                >
+                    <CircularProgress size={16} />
+
+                    <Typography variant="caption" color="text.secondary">
+                        Atualizando informações...
+                    </Typography>
+                </Box>
+            )}
+
+            {/* Lista de usuários */}
+            {!isUsersError && users && filteredUsers.length === 0 ? (
                 <Alert severity="info">
                     {search.trim()
                         ? "Nenhum usuário corresponde à sua pesquisa."
                         : "Nenhum usuário disponível para explorar."}
                 </Alert>
             ) : (
-                <Stack spacing={2}>
-                    {filteredUsers.map((user) => {
-                        const isFollowing = followersData.followings.some(
-                            (following) => following.id === user.id,
-                        );
+                !isUsersError &&
+                filteredUsers.length > 0 && (
+                    <Stack spacing={2}>
+                        {filteredUsers.map((user) => {
+                            const isFollowing =
+                                followersData?.followings.some(
+                                    (following) => following.id === user.id,
+                                ) ?? false;
 
-                        return (
-                            <Card
-                                key={user.id}
-                                variant="outlined"
-                                sx={{ width: "100%" }}
-                            >
-                                <CardContent
-                                    sx={{
-                                        p: { xs: 1.5, sm: 2 },
-                                        "&:last-child": {
-                                            pb: { xs: 1.5, sm: 2 },
-                                        },
-                                    }}
+                            return (
+                                <Card
+                                    key={user.id}
+                                    variant="outlined"
+                                    sx={{ width: "100%" }}
                                 >
-                                    <Stack
-                                        direction={{
-                                            xs: "column",
-                                            sm: "row",
-                                        }}
-                                        spacing={2}
+                                    <CardContent
                                         sx={{
-                                            alignItems: {
-                                                xs: "stretch",
-                                                sm: "center",
+                                            p: { xs: 1.5, sm: 2 },
+                                            "&:last-child": {
+                                                pb: { xs: 1.5, sm: 2 },
                                             },
                                         }}
                                     >
                                         <Stack
-                                            direction="row"
+                                            direction={{
+                                                xs: "column",
+                                                sm: "row",
+                                            }}
                                             spacing={2}
                                             sx={{
-                                                alignItems: "center",
-                                                minWidth: 0,
-                                                flex: 1,
-                                            }}
-                                        >
-                                            <UserAvatar
-                                                src={user.imageUrl}
-                                                name={user.name}
-                                                sx={{
-                                                    width: 52,
-                                                    height: 52,
-                                                    flexShrink: 0,
-                                                }}
-                                            />
-
-                                            <Box sx={{ flex: 1, minWidth: 0 }}>
-                                                <Typography
-                                                    sx={{
-                                                        fontWeight: "bold",
-                                                    }}
-                                                    noWrap
-                                                >
-                                                    {user.name}
-                                                </Typography>
-
-                                                <Typography
-                                                    variant="body2"
-                                                    color="text.secondary"
-                                                    noWrap
-                                                >
-                                                    @{user.username}
-                                                </Typography>
-                                            </Box>
-                                        </Stack>
-
-                                        <Stack
-                                            direction="row"
-                                            spacing={1}
-                                            sx={{
-                                                width: {
-                                                    xs: "100%",
-                                                    sm: "auto",
+                                                alignItems: {
+                                                    xs: "stretch",
+                                                    sm: "center",
                                                 },
-                                                justifyContent: "flex-end",
                                             }}
                                         >
-                                            <Button
-                                                variant="outlined"
-                                                size="small"
-                                                onClick={() =>
-                                                    navigate(
-                                                        `/profile/${user.id}`,
-                                                    )
-                                                }
+                                            {/* Informações do usuário */}
+                                            <Stack
+                                                direction="row"
+                                                spacing={2}
+                                                sx={{
+                                                    alignItems: "center",
+                                                    minWidth: 0,
+                                                    flex: 1,
+                                                }}
                                             >
-                                                Perfil
-                                            </Button>
+                                                <UserAvatar
+                                                    src={user.imageUrl}
+                                                    name={user.name}
+                                                    sx={{
+                                                        width: 52,
+                                                        height: 52,
+                                                        flexShrink: 0,
+                                                    }}
+                                                />
 
-                                            <Button
-                                                variant={
-                                                    isFollowing
-                                                        ? "outlined"
-                                                        : "contained"
-                                                }
-                                                size="small"
-                                                disabled={isActionLoading}
-                                                onClick={() =>
-                                                    handleFollowToggle(user.id)
-                                                }
+                                                <Box
+                                                    sx={{
+                                                        flex: 1,
+                                                        minWidth: 0,
+                                                    }}
+                                                >
+                                                    <Typography
+                                                        sx={{
+                                                            fontWeight: "bold",
+                                                        }}
+                                                        noWrap
+                                                    >
+                                                        {user.name}
+                                                    </Typography>
+
+                                                    <Typography
+                                                        variant="body2"
+                                                        color="text.secondary"
+                                                        noWrap
+                                                    >
+                                                        @{user.username}
+                                                    </Typography>
+                                                </Box>
+                                            </Stack>
+
+                                            {/* Ações do usuário */}
+                                            <Stack
+                                                direction="row"
+                                                spacing={1}
+                                                sx={{
+                                                    width: {
+                                                        xs: "100%",
+                                                        sm: "auto",
+                                                    },
+                                                    justifyContent: "flex-end",
+                                                }}
                                             >
-                                                {isFollowing
-                                                    ? "Seguindo"
-                                                    : "Seguir"}
-                                            </Button>
+                                                <Button
+                                                    variant="outlined"
+                                                    size="small"
+                                                    aria-label={`Ver perfil de ${user.name}`}
+                                                    onClick={() =>
+                                                        navigate(
+                                                            `/profile/${user.id}`,
+                                                        )
+                                                    }
+                                                >
+                                                    Perfil
+                                                </Button>
+
+                                                <Button
+                                                    variant={
+                                                        isFollowing
+                                                            ? "outlined"
+                                                            : "contained"
+                                                    }
+                                                    size="small"
+                                                    disabled={
+                                                        !canManageFollow ||
+                                                        isActionLoading
+                                                    }
+                                                    aria-label={
+                                                        !canManageFollow
+                                                            ? `Ação de seguir ${user.name} indisponível`
+                                                            : isFollowing
+                                                              ? `Deixar de seguir ${user.name}`
+                                                              : `Seguir ${user.name}`
+                                                    }
+                                                    onClick={() =>
+                                                        handleFollowToggle(user)
+                                                    }
+                                                >
+                                                    {!canManageFollow
+                                                        ? "Indisponível"
+                                                        : isFollowing
+                                                          ? "Seguindo"
+                                                          : "Seguir"}
+                                                </Button>
+                                            </Stack>
                                         </Stack>
-                                    </Stack>
-                                </CardContent>
-                            </Card>
-                        );
-                    })}
-                </Stack>
+                                    </CardContent>
+                                </Card>
+                            );
+                        })}
+                    </Stack>
+                )
             )}
         </Stack>
     );

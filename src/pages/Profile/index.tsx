@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from "react";
 import type { SyntheticEvent } from "react";
 import { useParams } from "react-router-dom";
@@ -88,11 +87,13 @@ export const Profile = () => {
                 await unfollowUser({
                     userId: profile.id,
                     currentUserId: authUser.id,
+                    user: profile,
                 }).unwrap();
             } else {
                 await followUser({
                     userId: profile.id,
                     currentUserId: authUser.id,
+                    user: profile,
                 }).unwrap();
             }
         } catch {
