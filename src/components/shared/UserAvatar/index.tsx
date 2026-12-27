@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 
 import Avatar from "@mui/material/Avatar";
@@ -16,16 +17,30 @@ const UserAvatar = ({
 }: UserAvatarProps) => {
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
-    const initials = name?.trim().charAt(0).toUpperCase() || "?";
+    // Normaliza os dados recebidos.
+    const imageSrc = src?.trim() || undefined;
+    const accessibleName = name?.trim() || "Usuário";
+
+    // Obtém a inicial do nome para utilizar como fallback.
+    const initials = accessibleName.charAt(0).toUpperCase();
+
+    // Evita tentar carregar novamente uma imagem que já falhou.
+    const shouldDisplayImage = imageSrc && failedSrc !== imageSrc;
+
+    const handleImageError = () => {
+        if (imageSrc) {
+            setFailedSrc(imageSrc);
+        }
+    };
 
     return (
         <Avatar
             {...avatarProps}
-            src={src && failedSrc !== src ? src : undefined}
-            alt={name || "Usuário"}
+            src={shouldDisplayImage ? imageSrc : undefined}
+            alt={accessibleName}
             slotProps={{
                 img: {
-                    onError: () => setFailedSrc(src ?? null),
+                    onError: handleImageError,
                 },
             }}
         >
