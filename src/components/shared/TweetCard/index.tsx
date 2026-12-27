@@ -1,9 +1,7 @@
-
 import { lazy, Suspense, useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import Alert from "@mui/material/Alert";
-import UserAvatar from "../UserAvatar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
@@ -32,6 +30,8 @@ import {
     useLikeTweetMutation,
     useUnlikeTweetMutation,
 } from "../../../services/api/endpoints/tweetsApi";
+
+import UserAvatar from "../UserAvatar";
 
 const ReplyDialog = lazy(() => import("../ReplyDialog"));
 
@@ -123,10 +123,12 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
         <>
             {/* Publicação e respostas */}
             <Box
+                component="article"
+                aria-label={`Publicação de ${tweet.author.name}`}
                 sx={{
                     display: "flex",
                     flexDirection: "column",
-                    padding: 2,
+                    padding: 1.5,
                     borderBottom: 1,
                     borderColor: "divider",
                 }}
@@ -135,27 +137,30 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                 <Box
                     sx={{
                         display: "flex",
-                        gap: 2,
+                        gap: 1,
                     }}
                 >
                     <IconButton
                         aria-label={`Ver perfil de ${tweet.author.name}`}
-                        onClick={() =>
-                            handleProfileNavigation(tweet.author.id)
-                        }
+                        onClick={() => handleProfileNavigation(tweet.author.id)}
                         sx={{
                             alignSelf: "flex-start",
                             padding: 0,
                             borderRadius: "50%",
                             flexShrink: 0,
+                            "&.Mui-focusVisible": {
+                                outline: "2px solid",
+                                outlineColor: "primary.main",
+                                outlineOffset: 2,
+                            },
                         }}
                     >
                         <UserAvatar
                             src={tweet.author.imageUrl}
                             name={tweet.author.name}
                             sx={{
-                                width: 48,
-                                height: 48,
+                                width: 40,
+                                height: 40,
                             }}
                         />
                     </IconButton>
@@ -185,16 +190,26 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                     handleProfileNavigation(tweet.author.id)
                                 }
                                 sx={{
-                                    fontWeight: "bold",
+                                    fontWeight: 700,
                                     fontSize: "0.875rem",
                                     textAlign: "left",
                                     cursor: "pointer",
+                                    maxWidth: "100%",
+                                    overflowWrap: "anywhere",
                                 }}
                             >
                                 {tweet.author.name}
                             </Link>
 
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography
+                                variant="body2"
+                                color="text.secondary"
+                                sx={{
+                                    fontSize: "0.8125rem",
+                                    overflowWrap: "anywhere",
+                                    minWidth: 0,
+                                }}
+                            >
                                 <Link
                                     component="button"
                                     type="button"
@@ -207,7 +222,9 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                     @{tweet.author.username}
                                 </Link>
                                 {" · "}
-                                {formattedDate}
+                                <time dateTime={tweet.createdAt}>
+                                    {formattedDate}
+                                </time>
                             </Typography>
 
                             {isAuthor && (
@@ -219,7 +236,7 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                             ? tweetOptionsMenuId
                                             : undefined
                                     }
-                                    aria-haspopup="true"
+                                    aria-haspopup="menu"
                                     aria-expanded={
                                         isMenuOpen ? "true" : undefined
                                     }
@@ -237,7 +254,10 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                         <Typography
                             sx={{
                                 overflowWrap: "anywhere",
-                                mt: 1,
+                                whiteSpace: "pre-wrap",
+                                fontSize: "0.875rem",
+                                lineHeight: 1.4,
+                                mt: 0.5,
                             }}
                         >
                             {tweet.content}
@@ -249,7 +269,8 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "flex-start",
-                                gap: { xs: 4, sm: 6 },
+                                gap: { xs: 2, sm: 4 },
+                                flexWrap: "wrap",
                                 mt: 1,
                             }}
                         >
@@ -265,7 +286,12 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                     size="small"
                                     aria-label="Responder ao tweet"
                                     title="Responder"
-                                    color="primary"
+                                    sx={{
+                                        color: "text.secondary",
+                                        width: 36,
+                                        height: 36,
+                                        "&:hover": { color: "primary.main" },
+                                    }}
                                     onClick={() => setReplyDialogOpen(true)}
                                     disabled={!authUser}
                                 >
@@ -302,7 +328,17 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                             title={
                                                 isLiked ? "Descurtir" : "Curtir"
                                             }
-                                            color="error"
+                                            aria-pressed={isLiked}
+                                            sx={{
+                                                color: isLiked
+                                                    ? "error.main"
+                                                    : "text.secondary",
+                                                width: 36,
+                                                height: 36,
+                                                "&:hover": {
+                                                    color: "error.main",
+                                                },
+                                            }}
                                             disabled={
                                                 isProcessingLike || !authUser
                                             }
@@ -334,9 +370,10 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                         key={reply.id}
                         sx={{
                             display: "flex",
-                            gap: 2,
+                            gap: 1,
                             py: 1.5,
-                            ml: { xs: 0, sm: 8 },
+                            mt: 1,
+                            ml: { xs: 0, sm: 6 },
                             borderTop: 1,
                             borderColor: "divider",
                         }}
@@ -351,6 +388,11 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                 padding: 0,
                                 borderRadius: "50%",
                                 flexShrink: 0,
+                                "&.Mui-focusVisible": {
+                                    outline: "2px solid",
+                                    outlineColor: "primary.main",
+                                    outlineOffset: 2,
+                                },
                             }}
                         >
                             <UserAvatar
@@ -383,15 +425,15 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                     underline="hover"
                                     color="text.primary"
                                     onClick={() =>
-                                        handleProfileNavigation(
-                                            reply.author.id,
-                                        )
+                                        handleProfileNavigation(reply.author.id)
                                     }
                                     sx={{
-                                        fontWeight: "bold",
+                                        fontWeight: 700,
                                         fontSize: "0.875rem",
                                         textAlign: "left",
                                         cursor: "pointer",
+                                        maxWidth: "100%",
+                                        overflowWrap: "anywhere",
                                     }}
                                 >
                                     {reply.author.name}
@@ -400,6 +442,11 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                 <Typography
                                     variant="body2"
                                     color="text.secondary"
+                                    sx={{
+                                        fontSize: "0.8125rem",
+                                        overflowWrap: "anywhere",
+                                        minWidth: 0,
+                                    }}
                                 >
                                     <Link
                                         component="button"
@@ -415,7 +462,9 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                         @{reply.author.username}
                                     </Link>
                                     {" · "}
-                                    {formatDate(reply.createdAt)}
+                                    <time dateTime={reply.createdAt}>
+                                        {formatDate(reply.createdAt)}
+                                    </time>
                                 </Typography>
                             </Box>
 
@@ -423,6 +472,9 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                 sx={{
                                     mt: 0.5,
                                     overflowWrap: "anywhere",
+                                    whiteSpace: "pre-wrap",
+                                    fontSize: "0.875rem",
+                                    lineHeight: 1.4,
                                 }}
                             >
                                 {reply.content}
