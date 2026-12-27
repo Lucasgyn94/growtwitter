@@ -1,3 +1,4 @@
+
 import { api } from "../api";
 import type { Tweet } from "./tweetsApi";
 
@@ -58,6 +59,7 @@ interface FollowResponse {
 interface FollowUserRequest {
     userId: string;
     currentUserId: string;
+    user: FollowUser;
 }
 
 export const usersApi = api.injectEndpoints({
@@ -88,6 +90,36 @@ export const usersApi = api.injectEndpoints({
                 method: "POST",
                 body: { userId },
             }),
+
+            // Atualização otimista do cache.
+            async onQueryStarted(
+                { user },
+                { dispatch, queryFulfilled },
+            ) {
+                const patchResult = dispatch(
+                    usersApi.util.updateQueryData(
+                        "getFollowers",
+                        undefined,
+                        (draft) => {
+                            const alreadyFollowing = draft.followings.some(
+                                (following) => following.id === user.id,
+                            );
+
+                            if (!alreadyFollowing) {
+                                draft.followings.push(user);
+                            }
+                        },
+                    ),
+                );
+
+                try {
+                    await queryFulfilled;
+                } catch {
+                    // Reverte a atualização caso a API falhe.
+                    patchResult.undo();
+                }
+            },
+
             invalidatesTags: (result, error, { userId, currentUserId }) =>
                 result && !error
                     ? [
@@ -104,6 +136,37 @@ export const usersApi = api.injectEndpoints({
                 method: "DELETE",
                 body: { userId },
             }),
+
+            // Atualização otimista do cache.
+            async onQueryStarted(
+                { userId },
+                { dispatch, queryFulfilled },
+            ) {
+                const patchResult = dispatch(
+                    usersApi.util.updateQueryData(
+                        "getFollowers",
+                        undefined,
+                        (draft) => {
+                            const followingIndex =
+                                draft.followings.findIndex(
+                                    (following) => following.id === userId,
+                                );
+
+                            if (followingIndex !== -1) {
+                                draft.followings.splice(followingIndex, 1);
+                            }
+                        },
+                    ),
+                );
+
+                try {
+                    await queryFulfilled;
+                } catch {
+                    // Reverte a atualização caso a API falhe.
+                    patchResult.undo();
+                }
+            },
+
             invalidatesTags: (result, error, { userId, currentUserId }) =>
                 result && !error
                     ? [
