@@ -1,3 +1,4 @@
+
 import { Box, Stack, Typography } from "@mui/material";
 
 const trends = [
@@ -27,6 +28,7 @@ export const TrendsSidebar = () => {
     return (
         <Box
             component="aside"
+            aria-labelledby="trends-heading"
             sx={{
                 width: "100%",
                 p: 2,
@@ -41,29 +43,47 @@ export const TrendsSidebar = () => {
                 }}
             >
                 <Typography
+                    id="trends-heading"
                     component="h2"
                     variant="subtitle1"
-                    sx={{ marginBottom: 2, fontWeight: "bold" }}
+                    sx={{
+                        marginBottom: 2,
+                        fontWeight: "bold",
+                    }}
                 >
                     O que está acontecendo?
                 </Typography>
 
-                <Stack spacing={2}>
+                <Stack
+                    component="ul"
+                    spacing={2}
+                    sx={{
+                        listStyle: "none",
+                        m: 0,
+                        p: 0,
+                    }}
+                >
                     {trends.map((trend) => (
-                        <Box key={trend.title}>
+                        <Box component="li" key={trend.title}>
                             <Typography
+                                component="p"
                                 variant="caption"
                                 sx={{
                                     color: "text.secondary",
                                     display: "block",
+                                    m: 0,
                                 }}
                             >
                                 {trend.category}
                             </Typography>
 
                             <Typography
+                                component="p"
                                 variant="body2"
-                                sx={{ fontWeight: "bold" }}
+                                sx={{
+                                    fontWeight: "bold",
+                                    m: 0,
+                                }}
                             >
                                 {trend.title}
                             </Typography>
