@@ -1,19 +1,38 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { darkTheme, lightTheme } from "../../theme";
+
 import { CssBaseline, ThemeProvider } from "@mui/material";
+
+import { darkTheme, lightTheme } from "../../theme";
 import { AppThemeContext, type ThemeMode } from "./AppThemeContext";
 
 interface AppThemeProviderProps {
     children: ReactNode;
 }
 
+const THEME_STORAGE_KEY = "growtwitter-theme";
+
+const getInitialTheme = (): ThemeMode => {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+
+    return savedTheme === "dark" || savedTheme === "light"
+        ? savedTheme
+        : "light";
+};
+
 export function AppThemeProvider({ children }: AppThemeProviderProps) {
-    const [mode, setMode] = useState<ThemeMode>("light");
+    const [mode, setMode] = useState<ThemeMode>(getInitialTheme);
 
     const toggleColorMode = () => {
-        setMode((previousMode) => (previousMode === "dark" ? "light" : "dark"));
+        setMode((previousMode) =>
+            previousMode === "dark" ? "light" : "dark",
+        );
     };
+
+    useEffect(() => {
+        localStorage.setItem(THEME_STORAGE_KEY, mode);
+    }, [mode]);
 
     const theme = mode === "dark" ? darkTheme : lightTheme;
 
