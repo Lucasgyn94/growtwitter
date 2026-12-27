@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import type { MouseEvent } from "react";
 
@@ -69,6 +68,9 @@ export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
                     md: "flex-start",
                 },
                 minWidth: 0,
+                width: "100%",
+                flexShrink: 0,
+                mt: 2,
             }}
         >
             <UserAvatar
@@ -83,6 +85,7 @@ export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
                         sm: 36,
                         md: 40,
                     },
+                    flexShrink: 0,
                 }}
             />
 
@@ -96,17 +99,36 @@ export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
                     },
                 }}
             >
-                <Typography variant="body2" sx={{ fontWeight: "bold" }} noWrap>
-                    {user?.name}
-                </Typography>
+                <Tooltip title={user?.name ?? ""} placement="top" arrow>
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            fontWeight: "bold",
+                            lineHeight: 1.4,
+                        }}
+                        noWrap
+                    >
+                        {user?.name}
+                    </Typography>
+                </Tooltip>
 
-                <Typography
-                    variant="caption"
-                    sx={{ color: "text.secondary" }}
-                    noWrap
+                <Tooltip
+                    title={user?.username ? `@${user.username}` : ""}
+                    placement="top"
+                    arrow
                 >
-                    @{user?.username}
-                </Typography>
+                    <Typography
+                        variant="caption"
+                        component="p"
+                        sx={{
+                            color: "text.secondary",
+                            lineHeight: 1.4,
+                        }}
+                        noWrap
+                    >
+                        {user?.username ? `@${user.username}` : ""}
+                    </Typography>
+                </Tooltip>
             </Box>
 
             {/* Alternância de tema */}
@@ -116,6 +138,20 @@ export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
                     aria-label={themeLabel}
                     size="small"
                     sx={{
+                        width: 36,
+                        height: 36,
+                        flexShrink: 0,
+                        color: "text.secondary",
+
+                        "& .MuiSvgIcon-root": {
+                            fontSize: 20,
+                        },
+
+                        "&:hover": {
+                            color: "text.primary",
+                            backgroundColor: "action.hover",
+                        },
+
                         "&:focus-visible": {
                             outline: "2px solid",
                             outlineColor: "primary.main",
@@ -142,6 +178,20 @@ export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
                     aria-controls={isMenuOpen ? ACCOUNT_MENU_ID : undefined}
                     size="small"
                     sx={{
+                        width: 36,
+                        height: 36,
+                        flexShrink: 0,
+                        color: "text.secondary",
+
+                        "& .MuiSvgIcon-root": {
+                            fontSize: 20,
+                        },
+
+                        "&:hover": {
+                            color: "text.primary",
+                            backgroundColor: "action.hover",
+                        },
+
                         "&:focus-visible": {
                             outline: "2px solid",
                             outlineColor: "primary.main",
