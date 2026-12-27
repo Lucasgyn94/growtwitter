@@ -1,7 +1,10 @@
+
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+
 import { MainLayout } from "../layouts/MainLayout";
 import { ProtectedRoute } from "./ProtectedRoute";
+import { GuestRoute } from "./GuestRoute";
 
 const Login = lazy(() =>
     import("../../pages/Login").then((module) => ({
@@ -28,7 +31,14 @@ export const AppRoutes = () => {
         <BrowserRouter>
             <Suspense fallback={<div>Carregando...</div>}>
                 <Routes>
-                    <Route path="/login" element={<Login />} />
+                    <Route
+                        path="/login"
+                        element={
+                            <GuestRoute>
+                                <Login />
+                            </GuestRoute>
+                        }
+                    />
 
                     <Route
                         element={
