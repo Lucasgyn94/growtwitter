@@ -34,7 +34,7 @@ const baseQueryWithAuthHandling: BaseQueryFn<
     const result = await baseQuery(args, apiContext, extraOptions);
 
     // Encerra a sessão quando a API rejeitar um token autenticado.
-    if (result.error?.status === 401 && token && TOKEN === currentToken) {
+    if (result.error?.status === 401 && token && token === currentToken) {
         apiContext.dispatch(logout());
 
         // Limpa os dados armazenados pelo RTK Query.
