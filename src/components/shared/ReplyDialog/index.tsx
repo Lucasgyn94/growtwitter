@@ -248,7 +248,7 @@ const ReplyDialog = ({
                             >
                                 {isLoading ? (
                                     <Box
-                                        role="status"
+                                        component="output"
                                         sx={{
                                             display: "flex",
                                             alignItems: "center",

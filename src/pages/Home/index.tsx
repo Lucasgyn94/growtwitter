@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import type { SyntheticEvent } from "react";
 
@@ -65,7 +66,7 @@ const Home = () => {
             <Box>
                 {isLoading && (
                     <Box
-                        role="status"
+                        component="output"
                         sx={{
                             display: "flex",
                             justifyContent: "center",
@@ -73,6 +74,7 @@ const Home = () => {
                         }}
                     >
                         <CircularProgress aria-label="Carregando tweets" />
+
                         <Typography
                             sx={{
                                 position: "absolute",

@@ -1,3 +1,4 @@
+
 import UserAvatar from "../UserAvatar";
 import {
     Alert,
@@ -88,6 +89,7 @@ export const TweetComposerDialog = ({
                     }}
                 >
                     Criar Tweet
+
                     <IconButton
                         onClick={handleClose}
                         disabled={isLoading}
@@ -159,7 +161,7 @@ export const TweetComposerDialog = ({
                             >
                                 {isLoading ? (
                                     <Box
-                                        role="status"
+                                        component="output"
                                         sx={{
                                             display: "flex",
                                             alignItems: "center",
@@ -171,6 +173,7 @@ export const TweetComposerDialog = ({
                                             color="inherit"
                                             aria-hidden="true"
                                         />
+
                                         <Typography variant="body2">
                                             Publicando...
                                         </Typography>
