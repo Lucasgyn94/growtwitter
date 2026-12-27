@@ -3,7 +3,18 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { Alert, Box, Button, TextField, Typography } from "@mui/material";
+import {
+    Alert,
+    Box,
+    Button,
+    CircularProgress,
+    TextField,
+    Typography,
+} from "@mui/material";
+
+import { AuthLayout } from "../../app/layouts/AuthLayout";
+
+import { PasswordField } from "../../features/auth/components/PasswordField";
 
 import { loginSchema } from "../../features/auth/schemas/loginSchema";
 import type { LoginFormData } from "../../features/auth/schemas/loginSchema";
@@ -24,10 +35,16 @@ export const Login = () => {
     const {
         register,
         handleSubmit,
-        formState: { errors },
+        formState: { errors, isSubmitting },
     } = useForm<LoginFormData>({
         resolver: zodResolver(loginSchema),
+        defaultValues: {
+            username: "",
+            password: "",
+        },
     });
+
+    const isBusy = isLoading || isSubmitting;
 
     const onSubmit = async (data: LoginFormData) => {
         setLoginError(null);
@@ -44,185 +61,151 @@ export const Login = () => {
 
             navigate("/", { replace: true });
         } catch (error) {
-            console.error("Erro ao realizar login", error);
+            if (
+                typeof error === "object" &&
+                error !== null &&
+                "status" in error
+            ) {
+                switch (error.status) {
+                    case 401:
+                    case 404:
+                        setLoginError("Nome de usuário ou senha inválidos.");
+                        return;
+
+                    case 400:
+                        setLoginError(
+                            "Verifique os dados informados e tente novamente.",
+                        );
+                        return;
+
+                    case "FETCH_ERROR":
+                    case "TIMEOUT_ERROR":
+                        setLoginError(
+                            "Não foi possível conectar ao servidor. Tente novamente.",
+                        );
+                        return;
+
+                    case 500:
+                        setLoginError(
+                            "Ocorreu um erro no servidor. Tente novamente mais tarde.",
+                        );
+                        return;
+                }
+            }
+
             setLoginError(
-                "Não foi possível realizar o login. Verifique suas credenciais.",
+                "Não foi possível realizar o login. Tente novamente.",
             );
         }
     };
 
+    const { ref: usernameRef, ...usernameField } = register("username");
+
+    const { ref: passwordRef, ...passwordField } = register("password");
+
     return (
-        <Box
-            sx={{
-                minHeight: "100vh",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                backgroundColor: "background.default",
-                padding: {
-                    xs: 1.5,
-                    sm: 2,
-                },
-            }}
-        >
-            {/* Cartão principal */}
+        <AuthLayout>
             <Box
+                component="form"
+                aria-labelledby="login-heading"
+                aria-busy={isBusy}
+                onSubmit={handleSubmit(onSubmit)}
+                noValidate
                 sx={{
-                    width: "100%",
-                    maxWidth: "1000px",
-                    minHeight: {
-                        xs: "auto",
-                        md: "270px",
-                    },
                     display: "flex",
-                    flexDirection: {
-                        xs: "column",
-                        md: "row",
-                    },
-                    backgroundColor: "background.paper",
-                    borderRadius: 2,
-                    overflow: "hidden",
+                    flexDirection: "column",
+                    gap: 2,
                 }}
             >
-                {/* Painel esquerdo */}
                 <Box
                     sx={{
-                        flex: 1,
-                        minWidth: 0,
-                        backgroundColor: "primary.main",
-                        padding: {
-                            xs: 2,
-                            sm: 3,
-                            md: 4,
-                        },
-                        display: {
-                            xs: "none",
-                            sm: "flex",
-                        },
-                        flexDirection: "column",
-                        justifyContent: "center",
-                        color: "#FFFFFF",
+                        textAlign: "center",
+                        mb: 1,
                     }}
                 >
                     <Typography
-                        variant="h4"
-                        sx={{
-                            fontWeight: "bold",
-                            fontSize: {
-                                xs: "1.75rem",
-                                sm: "2.125rem",
-                            },
-                        }}
-                        gutterBottom
-                    >
-                        Growtwitter
-                    </Typography>
-
-                    <Typography
-                        variant="caption"
-                        sx={{ display: "block" }}
-                        gutterBottom
-                    >
-                        Trabalho final do bloco intermediário
-                    </Typography>
-
-                    <Typography
-                        variant="body2"
-                        sx={{
-                            fontSize: {
-                                xs: "0.875rem",
-                                md: "1rem",
-                            },
-                            lineHeight: 1.6,
-                        }}
-                    >
-                        O Growtwitter é a plataforma definitiva para todos os
-                        apaixonados por redes sociais que buscam uma experiência
-                        familiar e poderosa, semelhante ao Twitter, mas com um
-                        toque único. Seja parte desta comunidade que valoriza a
-                        liberdade de expressão, a conexão com pessoas de todo o
-                        mundo e a disseminação de ideias.
-                    </Typography>
-                </Box>
-
-                {/* Painel direito */}
-                <Box
-                    component="form"
-                    onSubmit={handleSubmit(onSubmit)}
-                    noValidate
-                    sx={{
-                        flex: 1,
-                        minWidth: 0,
-                        padding: {
-                            xs: 2,
-                            sm: 3,
-                            md: 4,
-                        },
-                        display: "flex",
-                        flexDirection: "column",
-                        justifyContent: "center",
-                        gap: {
-                            xs: 1.5,
-                            sm: 2,
-                        },
-                    }}
-                >
-                    <Typography
+                        id="login-heading"
                         component="h1"
                         variant="h5"
                         sx={{
-                            color: "text.primary",
-                            fontWeight: "bold",
-                            textAlign: "center",
+                            fontWeight: 800,
                             fontSize: {
-                                xs: "1.125rem",
+                                xs: "1.375rem",
                                 sm: "1.5rem",
                             },
                         }}
-                        gutterBottom
                     >
                         Entrar no Growtwitter
                     </Typography>
 
-                    {loginError && <Alert severity="error">{loginError}</Alert>}
-
-                    <TextField
-                        label="Nome de usuário"
-                        placeholder="Digite seu nome de usuário"
-                        variant="outlined"
-                        fullWidth
-                        {...register("username")}
-                        error={Boolean(errors.username)}
-                        helperText={errors.username?.message}
-                        autoComplete="username"
-                    />
-
-                    <TextField
-                        label="Senha"
-                        placeholder="Digite sua senha"
-                        type="password"
-                        variant="outlined"
-                        fullWidth
-                        {...register("password")}
-                        error={Boolean(errors.password)}
-                        helperText={errors.password?.message}
-                        autoComplete="current-password"
-                    />
-
-                    <Button
-                        type="submit"
-                        variant="contained"
-                        fullWidth
-                        disabled={isLoading}
+                    <Typography
+                        variant="body2"
+                        color="text.secondary"
                         sx={{
-                            minHeight: 48,
-                            fontWeight: 600,
+                            mt: 0.75,
                         }}
                     >
-                        {isLoading ? "Entrando..." : "Entrar"}
-                    </Button>
+                        Bem-vindo de volta! Entre na sua conta.
+                    </Typography>
                 </Box>
+
+                {loginError && <Alert severity="error">{loginError}</Alert>}
+
+                <TextField
+                    id="login-username"
+                    label="Nome de usuário"
+                    placeholder="Digite seu nome de usuário"
+                    variant="outlined"
+                    fullWidth
+                    required
+                    disabled={isBusy}
+                    {...usernameField}
+                    inputRef={usernameRef}
+                    error={Boolean(errors.username)}
+                    helperText={errors.username?.message}
+                    autoComplete="username"
+                />
+
+                <PasswordField
+                    id="login-password"
+                    label="Senha"
+                    placeholder="Digite sua senha"
+                    required
+                    disabled={isBusy}
+                    {...passwordField}
+                    inputRef={passwordRef}
+                    error={Boolean(errors.password)}
+                    helperText={errors.password?.message}
+                    autoComplete="current-password"
+                />
+
+                <Button
+                    type="submit"
+                    variant="contained"
+                    fullWidth
+                    disableElevation
+                    disabled={isBusy}
+                    startIcon={
+                        isBusy ? (
+                            <CircularProgress
+                                size={18}
+                                color="inherit"
+                                aria-hidden="true"
+                            />
+                        ) : undefined
+                    }
+                    sx={{
+                        minHeight: 48,
+                        borderRadius: 2,
+                        fontWeight: 700,
+                        textTransform: "none",
+                        fontSize: "1rem",
+                        mt: 0.5,
+                    }}
+                >
+                    {isBusy ? "Entrando..." : "Entrar"}
+                </Button>
             </Box>
-        </Box>
+        </AuthLayout>
     );
 };
