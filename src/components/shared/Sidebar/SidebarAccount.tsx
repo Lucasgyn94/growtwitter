@@ -1,5 +1,7 @@
+
 import { useState } from "react";
 import type { MouseEvent } from "react";
+
 import UserAvatar from "../UserAvatar";
 
 import {
@@ -23,11 +25,16 @@ interface SidebarAccountProps {
     onLogout: () => void;
 }
 
+const ACCOUNT_MENU_ID = "account-menu";
+const ACCOUNT_MENU_BUTTON_ID = "account-menu-button";
+
 export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
     const user = useAppSelector((state) => state.auth.user);
     const { mode, toggleColorMode } = useAppTheme();
 
     const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+
+    const isMenuOpen = Boolean(menuAnchor);
 
     const handleOpenMenu = (event: MouseEvent<HTMLElement>) => {
         setMenuAnchor(event.currentTarget);
@@ -102,38 +109,73 @@ export const SidebarAccount = ({ onLogout }: SidebarAccountProps) => {
                 </Typography>
             </Box>
 
+            {/* Alternância de tema */}
             <Tooltip title={themeLabel} placement="right">
                 <IconButton
                     onClick={toggleColorMode}
                     aria-label={themeLabel}
                     size="small"
+                    sx={{
+                        "&:focus-visible": {
+                            outline: "2px solid",
+                            outlineColor: "primary.main",
+                            outlineOffset: 2,
+                        },
+                    }}
                 >
                     {mode === "dark" ? (
-                        <LightModeOutlined />
+                        <LightModeOutlined aria-hidden="true" />
                     ) : (
-                        <DarkModeOutlined />
+                        <DarkModeOutlined aria-hidden="true" />
                     )}
                 </IconButton>
             </Tooltip>
 
+            {/* Opções de conta */}
             <Tooltip title="Opções de conta" placement="right">
                 <IconButton
+                    id={ACCOUNT_MENU_BUTTON_ID}
                     onClick={handleOpenMenu}
                     aria-label="Opções de conta"
-                    aria-haspopup="true"
-                    aria-expanded={Boolean(menuAnchor)}
+                    aria-haspopup="menu"
+                    aria-expanded={isMenuOpen}
+                    aria-controls={isMenuOpen ? ACCOUNT_MENU_ID : undefined}
                     size="small"
+                    sx={{
+                        "&:focus-visible": {
+                            outline: "2px solid",
+                            outlineColor: "primary.main",
+                            outlineOffset: 2,
+                        },
+                    }}
                 >
-                    <MoreHoriz />
+                    <MoreHoriz aria-hidden="true" />
                 </IconButton>
             </Tooltip>
 
             <Menu
+                id={ACCOUNT_MENU_ID}
                 anchorEl={menuAnchor}
-                open={Boolean(menuAnchor)}
+                open={isMenuOpen}
                 onClose={handleCloseMenu}
+                slotProps={{
+                    list: {
+                        "aria-labelledby": ACCOUNT_MENU_BUTTON_ID,
+                    },
+                }}
             >
-                <MenuItem onClick={handleLogout}>Sair</MenuItem>
+                <MenuItem
+                    onClick={handleLogout}
+                    sx={{
+                        "&:focus-visible": {
+                            outline: "2px solid",
+                            outlineColor: "primary.main",
+                            outlineOffset: -2,
+                        },
+                    }}
+                >
+                    Sair
+                </MenuItem>
             </Menu>
         </Stack>
     );

@@ -1,3 +1,4 @@
+
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
@@ -26,23 +27,24 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
         {
             label: "Página Inicial",
             path: "/",
-            icon: <HomeOutlined />,
+            icon: <HomeOutlined aria-hidden="true" />,
         },
         {
             label: "Explorar",
             path: "/explore",
-            icon: <Tag />,
+            icon: <Tag aria-hidden="true" />,
         },
         {
             label: "Perfil",
             path: user ? `/profile/${user.id}` : "/",
-            icon: <PersonOutlined />,
+            icon: <PersonOutlined aria-hidden="true" />,
         },
     ];
 
     return (
         <Box
             component="aside"
+            aria-label="Barra lateral"
             sx={{
                 width: {
                     xs: 0,
@@ -76,6 +78,8 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
             <Box>
                 {/* Logotipo */}
                 <Typography
+                    component="p"
+                    aria-label="Growtwitter"
                     variant="h6"
                     sx={{
                         fontWeight: "bold",
@@ -174,6 +178,11 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
                                         fontWeight: "bold",
                                         backgroundColor: "action.selected",
                                     },
+                                    "&:focus-visible": {
+                                        outline: "2px solid",
+                                        outlineColor: "primary.main",
+                                        outlineOffset: 2,
+                                    },
                                 }}
                             >
                                 <Box
@@ -214,6 +223,11 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
                             textTransform: "none",
                             display: "flex",
                             mx: "auto",
+                            "&:focus-visible": {
+                                outline: "2px solid",
+                                outlineColor: "primary.main",
+                                outlineOffset: 2,
+                            },
                         }}
                     >
                         <Box
@@ -229,6 +243,7 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
                         </Box>
 
                         <EditOutlined
+                            aria-hidden="true"
                             sx={{
                                 display: {
                                     xs: "none",

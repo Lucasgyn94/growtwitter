@@ -1,6 +1,12 @@
+
+import type { SyntheticEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { BottomNavigation, BottomNavigationAction, Paper } from "@mui/material";
+import {
+    BottomNavigation,
+    BottomNavigationAction,
+    Paper,
+} from "@mui/material";
 
 import HomeOutlined from "@mui/icons-material/HomeOutlined";
 import PersonOutlined from "@mui/icons-material/PersonOutlined";
@@ -21,6 +27,7 @@ export const MobileBottomNavigation = ({
 
     const user = useAppSelector((state) => state.auth.user);
 
+    // Identifica a rota atualmente selecionada.
     const selectedValue = location.pathname.startsWith("/profile")
         ? "/profile"
         : location.pathname === "/explore"
@@ -28,7 +35,7 @@ export const MobileBottomNavigation = ({
           : "/";
 
     const handleNavigationChange = (
-        _event: React.SyntheticEvent,
+        _event: SyntheticEvent,
         newValue: string,
     ) => {
         switch (newValue) {
@@ -55,7 +62,7 @@ export const MobileBottomNavigation = ({
     return (
         <Paper
             component="nav"
-            aria-label="Navegação mobile"
+            aria-label="Navegação principal para dispositivos móveis"
             elevation={8}
             sx={{
                 display: {
@@ -85,25 +92,26 @@ export const MobileBottomNavigation = ({
                 <BottomNavigationAction
                     label="Início"
                     value="/"
-                    icon={<HomeOutlined />}
+                    icon={<HomeOutlined aria-hidden="true" />}
                 />
 
                 <BottomNavigationAction
                     label="Explorar"
                     value="/explore"
-                    icon={<Tag />}
+                    icon={<Tag aria-hidden="true" />}
                 />
 
                 <BottomNavigationAction
                     label="Tweetar"
                     value="compose"
-                    icon={<Add />}
+                    icon={<Add aria-hidden="true" />}
+                    aria-label="Criar um novo tweet"
                 />
 
                 <BottomNavigationAction
                     label="Perfil"
                     value="/profile"
-                    icon={<PersonOutlined />}
+                    icon={<PersonOutlined aria-hidden="true" />}
                     disabled={!user?.id}
                 />
             </BottomNavigation>
