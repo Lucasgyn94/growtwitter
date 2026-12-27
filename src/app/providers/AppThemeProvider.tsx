@@ -1,8 +1,7 @@
-
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-import { CssBaseline, ThemeProvider } from "@mui/material";
+import { CssBaseline, GlobalStyles, ThemeProvider } from "@mui/material";
 
 import { darkTheme, lightTheme } from "../../theme";
 import { AppThemeContext, type ThemeMode } from "./AppThemeContext";
@@ -25,9 +24,7 @@ export function AppThemeProvider({ children }: AppThemeProviderProps) {
     const [mode, setMode] = useState<ThemeMode>(getInitialTheme);
 
     const toggleColorMode = () => {
-        setMode((previousMode) =>
-            previousMode === "dark" ? "light" : "dark",
-        );
+        setMode((previousMode) => (previousMode === "dark" ? "light" : "dark"));
     };
 
     useEffect(() => {
@@ -40,6 +37,15 @@ export function AppThemeProvider({ children }: AppThemeProviderProps) {
         <AppThemeContext.Provider value={{ mode, toggleColorMode }}>
             <ThemeProvider theme={theme}>
                 <CssBaseline />
+
+                <GlobalStyles
+                    styles={{
+                        html: {
+                            scrollbarGutter: "stable",
+                        },
+                    }}
+                />
+
                 {children}
             </ThemeProvider>
         </AppThemeContext.Provider>

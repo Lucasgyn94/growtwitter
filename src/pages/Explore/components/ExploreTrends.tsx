@@ -20,11 +20,6 @@ export const ExploreTrends = () => {
                     sx={{
                         px: 2,
                         py: 1.5,
-                        transition: "background-color 150ms ease",
-
-                        "&:hover": {
-                            backgroundColor: "action.hover",
-                        },
                     }}
                 >
                     <Typography

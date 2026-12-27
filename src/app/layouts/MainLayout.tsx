@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useMatch, useNavigate } from "react-router-dom";
 import { Alert, Box, Snackbar } from "@mui/material";
 
 import { useAppDispatch } from "../store/hooks";
@@ -23,6 +23,8 @@ export const MainLayout = () => {
 
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
+
+    const isExplorePage = Boolean(useMatch("/explore"));
 
     const handleTweetSuccess = () => {
         setIsSuccessSnackbarOpen(true);
@@ -95,7 +97,7 @@ export const MainLayout = () => {
                         flexShrink: 0,
                     }}
                 >
-                    <TrendsSidebar />
+                    {!isExplorePage && <TrendsSidebar />}
                 </Box>
             </Box>
 
