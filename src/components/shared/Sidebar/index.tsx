@@ -1,4 +1,3 @@
-
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
@@ -138,7 +137,7 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
                 >
                     {navigationItems.map((item) => (
                         <Tooltip
-                            key={item.path}
+                            key={item.label}
                             title={item.label}
                             placement="right"
                         >
@@ -170,13 +169,35 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
                                     "& .MuiButton-startIcon": {
                                         mr: {
                                             sm: 0,
-                                            md: 1,
+                                            md: 1.5,
                                         },
                                         ml: 0,
+
+                                        "& > svg": {
+                                            fontSize: 22,
+                                        },
                                     },
+                                    transition: (theme) =>
+                                        theme.transitions.create(
+                                            ["background-color", "color"],
+                                            {
+                                                duration:
+                                                    theme.transitions.duration
+                                                        .shortest,
+                                            },
+                                        ),
+
+                                    "&:hover": {
+                                        backgroundColor: "action.hover",
+                                    },
+
                                     "&.active": {
                                         fontWeight: "bold",
                                         backgroundColor: "action.selected",
+
+                                        "&:hover": {
+                                            backgroundColor: "action.selected",
+                                        },
                                     },
                                     "&:focus-visible": {
                                         outline: "2px solid",
@@ -205,6 +226,7 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
                 <Tooltip title="Tweetar" placement="right">
                     <Button
                         variant="contained"
+                        disableElevation
                         fullWidth
                         onClick={onCreateTweet}
                         aria-label="Criar tweet"
@@ -228,6 +250,7 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
                                 outlineColor: "primary.main",
                                 outlineOffset: 2,
                             },
+                            fontWeight: 700,
                         }}
                     >
                         <Box
