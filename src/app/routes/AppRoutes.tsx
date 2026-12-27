@@ -4,6 +4,9 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { MainLayout } from "../layouts/MainLayout";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { GuestRoute } from "./GuestRoute";
+import { RouteAccessibility } from "./RouteAccessibility";
+
+import { PageLoader } from "../../components/shared/PageLoader";
 
 const Login = lazy(() =>
     import("../../pages/Login").then((module) => ({
@@ -34,7 +37,7 @@ const Home = lazy(() => import("../../pages/Home"));
 export const AppRoutes = () => {
     return (
         <BrowserRouter>
-            <Suspense fallback={<div>Carregando...</div>}>
+            <Suspense fallback={<PageLoader />}>
                 <Routes>
                     <Route
                         path="/login"
@@ -62,10 +65,14 @@ export const AppRoutes = () => {
                         }
                     >
                         <Route path="/" element={<Home />} />
+
                         <Route path="/profile/:userId" element={<Profile />} />
+
                         <Route path="/explore" element={<Explore />} />
                     </Route>
                 </Routes>
+
+                <RouteAccessibility />
             </Suspense>
         </BrowserRouter>
     );
