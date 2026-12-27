@@ -1,7 +1,7 @@
 import { useState } from "react";
-import type { MouseEvent, SyntheticEvent } from "react";
+import type { MouseEvent } from "react";
 
-import { useLocation, useNavigate } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 
 import { BottomNavigation, BottomNavigationAction, Paper } from "@mui/material";
 
@@ -27,8 +27,7 @@ export const MobileBottomNavigation = ({
     onCreateTweet,
     onLogout,
 }: MobileBottomNavigationProps) => {
-    const navigate = useNavigate();
-    const location = useLocation();
+    const { pathname } = useLocation();
 
     const user = useAppSelector((state) => state.auth.user);
 
@@ -36,11 +35,16 @@ export const MobileBottomNavigation = ({
 
     const isMenuOpen = Boolean(menuAnchor);
 
-    const selectedValue = location.pathname.startsWith("/profile")
-        ? "/profile"
-        : location.pathname === "/explore"
-          ? "/explore"
-          : "/";
+    const profilePath = user?.id ? `/profile/${user.id}` : null;
+
+    const selectedValue =
+        pathname === "/"
+            ? "/"
+            : pathname === "/explore"
+              ? "/explore"
+              : profilePath && pathname === profilePath
+                ? "/profile"
+                : false;
 
     const handleOpenMenu = (event: MouseEvent<HTMLElement>) => {
         setMenuAnchor(event.currentTarget);
@@ -48,31 +52,6 @@ export const MobileBottomNavigation = ({
 
     const handleCloseMenu = () => {
         setMenuAnchor(null);
-    };
-
-    const handleNavigationChange = (
-        _event: SyntheticEvent,
-        newValue: string,
-    ) => {
-        switch (newValue) {
-            case "/":
-                navigate("/");
-                break;
-
-            case "/explore":
-                navigate("/explore");
-                break;
-
-            case "/profile":
-                if (user?.id) {
-                    navigate(`/profile/${user.id}`);
-                }
-                break;
-
-            case "compose":
-                onCreateTweet();
-                break;
-        }
     };
 
     return (
@@ -98,7 +77,6 @@ export const MobileBottomNavigation = ({
         >
             <BottomNavigation
                 value={selectedValue}
-                onChange={handleNavigationChange}
                 showLabels
                 sx={{
                     height: 64,
@@ -128,39 +106,47 @@ export const MobileBottomNavigation = ({
                 }}
             >
                 <BottomNavigationAction
+                    component={NavLink}
+                    to="/"
+                    end
                     label="Início"
                     value="/"
                     icon={<HomeOutlined aria-hidden="true" />}
-                    aria-current={selectedValue === "/" ? "page" : undefined}
                 />
 
                 <BottomNavigationAction
+                    component={NavLink}
+                    to="/explore"
+                    end
                     label="Explorar"
                     value="/explore"
                     icon={<Tag aria-hidden="true" />}
-                    aria-current={
-                        selectedValue === "/explore" ? "page" : undefined
-                    }
                 />
 
                 <BottomNavigationAction
                     label="Tweetar"
                     value="compose"
                     icon={<Add aria-hidden="true" />}
-                    aria-label="Criar um novo tweet"
+                    onClick={onCreateTweet}
                 />
 
-                <BottomNavigationAction
-                    label="Perfil"
-                    value="/profile"
-                    icon={<PersonOutlined aria-hidden="true" />}
-                    disabled={!user?.id}
-                    aria-current={
-                        location.pathname === `/profile/${user?.id}`
-                            ? "page"
-                            : undefined
-                    }
-                />
+                {profilePath ? (
+                    <BottomNavigationAction
+                        component={NavLink}
+                        to={profilePath}
+                        end
+                        label="Perfil"
+                        value="/profile"
+                        icon={<PersonOutlined aria-hidden="true" />}
+                    />
+                ) : (
+                    <BottomNavigationAction
+                        label="Perfil"
+                        value="/profile"
+                        icon={<PersonOutlined aria-hidden="true" />}
+                        disabled
+                    />
+                )}
 
                 <BottomNavigationAction
                     id={ACCOUNT_MENU_BUTTON_ID}

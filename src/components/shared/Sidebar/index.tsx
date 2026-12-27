@@ -14,6 +14,8 @@ import { NavLink } from "react-router-dom";
 import { useAppSelector } from "../../../app/store/hooks";
 import { SidebarAccount } from "./SidebarAccount";
 
+import { visuallyHidden } from "@mui/utils";
+
 interface SidebarProps {
     onLogout: () => void;
     onCreateTweet: () => void;
@@ -78,7 +80,6 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
                 {/* Logotipo */}
                 <Typography
                     component="p"
-                    aria-label="Growtwitter"
                     variant="h6"
                     sx={{
                         fontWeight: "bold",
@@ -89,8 +90,13 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
                         },
                     }}
                 >
+                    <Box component="span" sx={visuallyHidden}>
+                        Growtwitter
+                    </Box>
+
                     <Box
                         component="span"
+                        aria-hidden="true"
                         sx={{
                             display: {
                                 sm: "none",
@@ -101,7 +107,11 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
                         grow
                     </Box>
 
-                    <Box component="span" sx={{ color: "primary.main" }}>
+                    <Box
+                        component="span"
+                        aria-hidden="true"
+                        sx={{ color: "primary.main" }}
+                    >
                         <Box
                             component="span"
                             sx={{
@@ -229,7 +239,7 @@ export const Sidebar = ({ onLogout, onCreateTweet }: SidebarProps) => {
                         disableElevation
                         fullWidth
                         onClick={onCreateTweet}
-                        aria-label="Criar tweet"
+                        aria-label="Tweetar"
                         sx={{
                             mt: 2,
                             minWidth: {
