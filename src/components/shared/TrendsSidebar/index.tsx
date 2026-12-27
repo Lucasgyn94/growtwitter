@@ -1,4 +1,3 @@
-
 import { Box, Stack, Typography } from "@mui/material";
 
 const trends = [
@@ -38,17 +37,18 @@ export const TrendsSidebar = () => {
             <Box
                 sx={{
                     backgroundColor: "action.hover",
-                    borderRadius: 3,
+                    borderRadius: 4,
                     p: 2,
                 }}
             >
                 <Typography
                     id="trends-heading"
                     component="h2"
-                    variant="subtitle1"
+                    variant="h6"
                     sx={{
-                        marginBottom: 2,
+                        mb: 2,
                         fontWeight: "bold",
+                        lineHeight: 1.3,
                     }}
                 >
                     O que está acontecendo?
@@ -71,7 +71,8 @@ export const TrendsSidebar = () => {
                                 sx={{
                                     color: "text.secondary",
                                     display: "block",
-                                    m: 0,
+                                    lineHeight: 1.5,
+                                    mb: 0.5,
                                 }}
                             >
                                 {trend.category}
@@ -82,6 +83,7 @@ export const TrendsSidebar = () => {
                                 variant="body2"
                                 sx={{
                                     fontWeight: "bold",
+                                    lineHeight: 1.4,
                                     m: 0,
                                 }}
                             >
