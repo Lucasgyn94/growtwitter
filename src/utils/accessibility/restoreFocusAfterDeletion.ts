@@ -5,12 +5,20 @@ export function restoreFocusAfterDeletion(
 ): () => void {
     const observer = new MutationObserver(restoreFocus);
 
+    const timeoutId = window.setTimeout(cleanup, 5000);
+
+    function cleanup() {
+        observer.disconnect();
+
+        window.clearTimeout(timeoutId);
+    }
+
     function restoreFocus() {
         if (article.isConnected || dialog?.isConnected) {
             return;
         }
 
-        observer.disconnect();
+        cleanup();
 
         const activeElement = document.activeElement;
 
@@ -38,5 +46,5 @@ export function restoreFocusAfterDeletion(
 
     restoreFocus();
 
-    return () => observer.disconnect();
+    return cleanup;
 }
