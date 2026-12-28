@@ -1,27 +1,16 @@
-import {
-    useId,
-    useRef,
-    useState,
-    type ChangeEvent,
-    type FormEvent,
-} from "react";
+import { useId, useRef, type FormEvent } from "react";
 
 import {
     Alert,
     Box,
     Button,
     CircularProgress,
-    Dialog,
     DialogContent,
     Divider,
-    IconButton,
-    TextField,
     Typography,
 } from "@mui/material";
 
 import { visuallyHidden } from "@mui/utils";
-
-import CloseIcon from "@mui/icons-material/Close";
 
 import UserAvatar from "../UserAvatar";
 
@@ -32,6 +21,14 @@ import {
     type Tweet,
 } from "../../../services/api/endpoints/tweetsApi";
 
+import { CharacterCounter } from "../../../features/tweets/components/CharacterCounter";
+
+import { PublicationDialog } from "../../../features/tweets/components/PublicationDialog";
+
+import { PublicationField } from "../../../features/tweets/components/PublicationField";
+
+import { usePublicationContent } from "../../../features/tweets/hooks/usePublicationContent";
+
 interface ReplyDialogProps {
     tweet: Tweet;
     open: boolean;
@@ -39,21 +36,27 @@ interface ReplyDialogProps {
     onSuccess: () => void;
 }
 
-const MAX_LENGTH = 300;
-const WARNING_LENGTH = 280;
-
 const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
     const authUser = useAppSelector((state) => state.auth.user);
 
-    const replyDialogTitleId = useId();
     const originalTweetTitleId = useId();
     const counterId = useId();
     const errorId = useId();
 
     const contentInputRef = useRef<HTMLTextAreaElement>(null);
 
-    const [content, setContent] = useState("");
-    const [error, setError] = useState("");
+    const {
+        content,
+        trimmedContent,
+        errorMessage,
+        setErrorMessage,
+        characterCount,
+        isContentValid,
+        counterColor,
+        characterAnnouncement,
+        handleContentChange,
+        resetForm,
+    } = usePublicationContent();
 
     const [createReply, { isLoading }] = useCreateReplyMutation();
 
@@ -65,32 +68,7 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
         }).format(new Date(date));
     };
 
-    const characterCount = content.length;
-
-    const remainingCharacters = MAX_LENGTH - characterCount;
-
-    const canSubmit = Boolean(
-        authUser && content.trim() && characterCount <= MAX_LENGTH,
-    );
-
-    const counterColor =
-        characterCount >= MAX_LENGTH
-            ? "error.main"
-            : characterCount >= WARNING_LENGTH
-              ? "warning.main"
-              : "text.secondary";
-
-    const characterAnnouncement =
-        remainingCharacters === 0
-            ? "Limite de 300 caracteres atingido."
-            : characterCount >= WARNING_LENGTH
-              ? "Restam 20 caracteres ou menos."
-              : "";
-
-    const resetForm = () => {
-        setContent("");
-        setError("");
-    };
+    const canSubmit = Boolean(authUser && isContentValid);
 
     const handleClose = () => {
         if (isLoading) return;
@@ -99,19 +77,10 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
         onClose();
     };
 
-    const handleContentChange = (
-        event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    ) => {
-        setContent(event.target.value.slice(0, MAX_LENGTH));
-        setError("");
-    };
-
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         if (!canSubmit || isLoading) return;
-
-        const trimmedContent = content.trim();
 
         try {
             await createReply({
@@ -120,94 +89,27 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
             }).unwrap();
 
             resetForm();
-
             onSuccess();
             onClose();
         } catch (error) {
             console.error("Erro ao publicar resposta:", error);
 
-            setError("Não foi possível publicar a resposta. Tente novamente.");
+            setErrorMessage(
+                "Não foi possível publicar a resposta. Tente novamente.",
+            );
         }
     };
 
     return (
-        <Dialog
+        <PublicationDialog
             open={open}
             onClose={handleClose}
-            fullWidth
-            maxWidth={false}
-            aria-labelledby={replyDialogTitleId}
-            slotProps={{
-                transition: {
-                    onEntered: () => {
-                        contentInputRef.current?.focus();
-                    },
-                },
-                container: {
-                    sx: {
-                        alignItems: "flex-start",
-                    },
-                },
-                paper: {
-                    sx: {
-                        width: "100%",
-                        maxWidth: 454,
-                        marginX: 2,
-                        marginTop: {
-                            xs: 2,
-                            sm: "clamp(32px, 13.2vh, 132px)",
-                        },
-                        marginBottom: 2,
-                        borderRadius: "11px",
-                        bgcolor: "background.default",
-                        backgroundImage: "none",
-                        border: 1,
-                        borderColor: "divider",
-                        maxHeight: {
-                            xs: "calc(100dvh - 32px)",
-                            sm: "calc(100dvh - clamp(32px, 13.2vh, 132px) - 16px)",
-                        },
-                    },
-                },
-            }}
+            title="Responder publicação"
+            closeButtonLabel="Fechar janela de resposta"
+            isLoading={isLoading}
+            initialFocusRef={contentInputRef}
+            headerPaddingBottom={0.5}
         >
-            {/* Título acessível do diálogo */}
-            <Box component="h2" id={replyDialogTitleId} sx={visuallyHidden}>
-                Responder publicação
-            </Box>
-
-            {/* Cabeçalho do diálogo */}
-            <Box
-                sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    paddingX: 1,
-                    paddingY: 0.5,
-                }}
-            >
-                <IconButton
-                    onClick={handleClose}
-                    aria-disabled={isLoading}
-                    aria-label="Fechar janela de resposta"
-                    sx={{
-                        color: "text.primary",
-
-                        "&.Mui-focusVisible": {
-                            outline: "2px solid",
-                            outlineColor: "primary.main",
-                            outlineOffset: 2,
-                        },
-
-                        '&[aria-disabled="true"]': {
-                            opacity: 0.5,
-                            cursor: "not-allowed",
-                        },
-                    }}
-                >
-                    <CloseIcon fontSize="small" aria-hidden="true" />
-                </IconButton>
-            </Box>
-
             <DialogContent
                 sx={{
                     px: 2,
@@ -343,50 +245,23 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                             minWidth: 0,
                         }}
                     >
-                        <TextField
+                        <PublicationField
                             inputRef={contentInputRef}
-                            fullWidth
-                            multiline
-                            minRows={4}
-                            maxRows={8}
-                            placeholder="Postar sua resposta"
                             value={content}
                             onChange={handleContentChange}
-                            variant="standard"
-                            slotProps={{
-                                input: {
-                                    disableUnderline: true,
-                                    readOnly: isLoading,
-                                    sx: {
-                                        fontSize: 14,
-                                        fontWeight: 500,
-                                        lineHeight: 1.5,
-                                        borderRadius: 0.5,
-
-                                        "&.Mui-focused": {
-                                            outline: "2px solid",
-                                            outlineColor: "primary.main",
-                                            outlineOffset: 4,
-                                        },
-                                    },
-                                },
-                                htmlInput: {
-                                    maxLength: MAX_LENGTH,
-                                    "aria-label": "Conteúdo da resposta",
-                                    "aria-describedby": error
-                                        ? `${counterId} ${errorId}`
-                                        : counterId,
-                                },
-                            }}
-                            sx={{
-                                "& textarea::placeholder": {
-                                    color: "text.secondary",
-                                    opacity: 1,
-                                },
-                            }}
+                            placeholder="Postar sua resposta"
+                            ariaLabel="Conteúdo da resposta"
+                            describedBy={
+                                errorMessage
+                                    ? `${counterId} ${errorId}`
+                                    : counterId
+                            }
+                            readOnly={isLoading}
+                            minRows={4}
+                            lineHeight={1.5}
                         />
 
-                        {error && (
+                        {errorMessage && (
                             <Alert
                                 id={errorId}
                                 severity="error"
@@ -395,7 +270,7 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                                     overflowWrap: "anywhere",
                                 }}
                             >
-                                {error}
+                                {errorMessage}
                             </Alert>
                         )}
 
@@ -410,24 +285,11 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                                 gap: 1,
                             }}
                         >
-                            {/* Contador de caracteres acessível */}
-                            <Typography
+                            <CharacterCounter
                                 id={counterId}
-                                variant="caption"
-                                sx={{
-                                    color: counterColor,
-                                    fontVariantNumeric: "tabular-nums",
-                                }}
-                            >
-                                <Box component="span" aria-hidden="true">
-                                    {characterCount}/{MAX_LENGTH}
-                                </Box>
-
-                                <Box component="span" sx={visuallyHidden}>
-                                    {characterCount} de {MAX_LENGTH} caracteres
-                                    utilizados.
-                                </Box>
-                            </Typography>
+                                characterCount={characterCount}
+                                color={counterColor}
+                            />
 
                             <Button
                                 type="submit"
@@ -500,7 +362,7 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                     {isLoading ? "Publicando sua resposta." : ""}
                 </Box>
             </DialogContent>
-        </Dialog>
+        </PublicationDialog>
     );
 };
 

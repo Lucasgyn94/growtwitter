@@ -1,41 +1,36 @@
-import {
-    useId,
-    useRef,
-    useState,
-    type ChangeEvent,
-    type FormEvent,
-} from "react";
+import { useId, useRef, type FormEvent } from "react";
 
 import {
     Alert,
     Box,
     Button,
     CircularProgress,
-    Dialog,
     DialogContent,
     Divider,
-    IconButton,
-    TextField,
     Typography,
 } from "@mui/material";
 
 import { visuallyHidden } from "@mui/utils";
 
-import CloseIcon from "@mui/icons-material/Close";
-
 import UserAvatar from "../UserAvatar";
 
 import { useAppSelector } from "../../../app/store/hooks";
+
 import { useCreateTweetMutation } from "../../../services/api/endpoints/tweetsApi";
+
+import { CharacterCounter } from "../../../features/tweets/components/CharacterCounter";
+
+import { PublicationDialog } from "../../../features/tweets/components/PublicationDialog";
+
+import { PublicationField } from "../../../features/tweets/components/PublicationField";
+
+import { usePublicationContent } from "../../../features/tweets/hooks/usePublicationContent";
 
 interface TweetComposerDialogProps {
     open: boolean;
     onClose: () => void;
     onSuccess: () => void;
 }
-
-const MAX_TWEET_LENGTH = 300;
-const TWEET_LENGTH_WARNING = 280;
 
 export const TweetComposerDialog = ({
     open,
@@ -44,41 +39,27 @@ export const TweetComposerDialog = ({
 }: TweetComposerDialogProps) => {
     const user = useAppSelector((state) => state.auth.user);
 
-    const dialogTitleId = useId();
     const counterId = useId();
     const errorId = useId();
 
     const contentInputRef = useRef<HTMLTextAreaElement>(null);
 
-    const [content, setContent] = useState("");
-    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const {
+        content,
+        trimmedContent,
+        errorMessage,
+        setErrorMessage,
+        characterCount,
+        isContentValid,
+        counterColor,
+        characterAnnouncement,
+        handleContentChange,
+        resetForm,
+    } = usePublicationContent();
 
     const [createTweet, { isLoading }] = useCreateTweetMutation();
 
-    const characterCount = content.length;
-
-    const remainingCharacters = MAX_TWEET_LENGTH - characterCount;
-
-    const canSubmit = Boolean(user && content.trim());
-
-    const counterColor =
-        characterCount >= MAX_TWEET_LENGTH
-            ? "error.main"
-            : characterCount >= TWEET_LENGTH_WARNING
-              ? "warning.main"
-              : "text.secondary";
-
-    const characterAnnouncement =
-        remainingCharacters === 0
-            ? "Limite de 300 caracteres atingido."
-            : characterCount >= TWEET_LENGTH_WARNING
-              ? "Restam 20 caracteres ou menos."
-              : "";
-
-    const resetForm = () => {
-        setContent("");
-        setErrorMessage(null);
-    };
+    const canSubmit = Boolean(user && isContentValid);
 
     const handleClose = () => {
         if (isLoading) return;
@@ -87,19 +68,10 @@ export const TweetComposerDialog = ({
         onClose();
     };
 
-    const handleContentChange = (
-        event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    ) => {
-        setContent(event.target.value.slice(0, MAX_TWEET_LENGTH));
-        setErrorMessage(null);
-    };
-
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         if (!canSubmit || isLoading) return;
-
-        const trimmedContent = content.trim();
 
         try {
             await createTweet({
@@ -117,84 +89,15 @@ export const TweetComposerDialog = ({
     };
 
     return (
-        <Dialog
+        <PublicationDialog
             open={open}
             onClose={handleClose}
-            aria-labelledby={dialogTitleId}
-            maxWidth={false}
-            fullWidth
-            slotProps={{
-                transition: {
-                    onEntered: () => {
-                        contentInputRef.current?.focus();
-                    },
-                },
-                container: {
-                    sx: {
-                        alignItems: "flex-start",
-                    },
-                },
-                paper: {
-                    sx: {
-                        width: "100%",
-                        maxWidth: 454,
-                        minHeight: 236,
-                        marginX: 2,
-                        marginTop: {
-                            xs: 2,
-                            sm: "clamp(32px, 13.2vh, 132px)",
-                        },
-                        marginBottom: 2,
-                        borderRadius: "11px",
-                        bgcolor: "background.default",
-                        backgroundImage: "none",
-                        border: 1,
-                        borderColor: "divider",
-                        maxHeight: {
-                            xs: "calc(100dvh - 32px)",
-                            sm: "calc(100dvh - clamp(32px, 13.2vh, 132px) - 16px)",
-                        },
-                    },
-                },
-            }}
+            title="Criar publicação"
+            closeButtonLabel="Fechar janela de publicação"
+            isLoading={isLoading}
+            initialFocusRef={contentInputRef}
+            minHeight={236}
         >
-            {/* Título acessível sem alterar o layout visual */}
-            <Box component="h2" id={dialogTitleId} sx={visuallyHidden}>
-                Criar publicação
-            </Box>
-
-            {/* Cabeçalho do diálogo */}
-            <Box
-                sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    px: 1,
-                    pt: 0.5,
-                }}
-            >
-                <IconButton
-                    onClick={handleClose}
-                    aria-disabled={isLoading}
-                    aria-label="Fechar janela de publicação"
-                    sx={{
-                        color: "text.primary",
-
-                        "&.Mui-focusVisible": {
-                            outline: "2px solid",
-                            outlineColor: "primary.main",
-                            outlineOffset: 2,
-                        },
-
-                        '&[aria-disabled="true"]': {
-                            opacity: 0.5,
-                            cursor: "not-allowed",
-                        },
-                    }}
-                >
-                    <CloseIcon fontSize="small" aria-hidden="true" />
-                </IconButton>
-            </Box>
-
             <DialogContent
                 sx={{
                     px: 2,
@@ -224,48 +127,20 @@ export const TweetComposerDialog = ({
                     />
 
                     <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <TextField
+                        <PublicationField
                             inputRef={contentInputRef}
-                            fullWidth
-                            multiline
-                            minRows={5}
-                            maxRows={8}
-                            placeholder="O que está acontecendo?"
                             value={content}
                             onChange={handleContentChange}
-                            variant="standard"
-                            slotProps={{
-                                input: {
-                                    disableUnderline: true,
-                                    readOnly: isLoading,
-                                    sx: {
-                                        fontSize: 14,
-                                        fontWeight: 500,
-                                        borderRadius: 0.5,
-
-                                        "&.Mui-focused": {
-                                            outline: "2px solid",
-                                            outlineColor: "primary.main",
-                                            outlineOffset: 4,
-                                        },
-                                    },
-                                },
-                                htmlInput: {
-                                    maxLength: MAX_TWEET_LENGTH,
-                                    "aria-label": "Conteúdo da publicação",
-                                    "aria-describedby": errorMessage
-                                        ? `${counterId} ${errorId}`
-                                        : counterId,
-                                },
-                            }}
-                            sx={{
-                                mt: 3,
-
-                                "& textarea::placeholder": {
-                                    color: "text.secondary",
-                                    opacity: 1,
-                                },
-                            }}
+                            placeholder="O que está acontecendo?"
+                            ariaLabel="Conteúdo da publicação"
+                            describedBy={
+                                errorMessage
+                                    ? `${counterId} ${errorId}`
+                                    : counterId
+                            }
+                            readOnly={isLoading}
+                            minRows={5}
+                            marginTop={3}
                         />
 
                         {errorMessage && (
@@ -292,24 +167,11 @@ export const TweetComposerDialog = ({
                                 gap: 1,
                             }}
                         >
-                            {/* Contador visual e descrição acessível */}
-                            <Typography
+                            <CharacterCounter
                                 id={counterId}
-                                variant="caption"
+                                characterCount={characterCount}
                                 color={counterColor}
-                                sx={{
-                                    fontVariantNumeric: "tabular-nums",
-                                }}
-                            >
-                                <Box component="span" aria-hidden="true">
-                                    {characterCount}/{MAX_TWEET_LENGTH}
-                                </Box>
-
-                                <Box component="span" sx={visuallyHidden}>
-                                    {characterCount} de {MAX_TWEET_LENGTH}{" "}
-                                    caracteres utilizados.
-                                </Box>
-                            </Typography>
+                            />
 
                             <Button
                                 type="submit"
@@ -370,7 +232,7 @@ export const TweetComposerDialog = ({
                     </Box>
                 </Box>
 
-                {/* Anúncios relevantes para leitores de tela */}
+                {/* Anúncios dos limites de caracteres */}
                 <Box component="output" aria-atomic="true" sx={visuallyHidden}>
                     {characterAnnouncement}
                 </Box>
@@ -380,6 +242,6 @@ export const TweetComposerDialog = ({
                     {isLoading ? "Publicando sua publicação." : ""}
                 </Box>
             </DialogContent>
-        </Dialog>
+        </PublicationDialog>
     );
 };

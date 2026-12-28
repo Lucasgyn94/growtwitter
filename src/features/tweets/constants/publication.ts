@@ -1,0 +1,3 @@
+export const MAX_PUBLICATION_LENGTH = 300;
+
+export const PUBLICATION_LENGTH_WARNING = 280;
