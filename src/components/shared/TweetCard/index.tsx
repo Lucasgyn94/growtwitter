@@ -1,5 +1,5 @@
-import { lazy, Suspense, useId, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { lazy, Suspense, useId, useRef, useState } from "react";
+import { Link as RouterLink } from "react-router-dom";
 
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
@@ -33,6 +33,11 @@ import {
 
 import UserAvatar from "../UserAvatar";
 
+import { visuallyHidden } from "@mui/utils";
+
+import { getFocusTargetAfterDeletion } from "../../../utils/accessibility/getFocusTargetAfterDeletion";
+import { restoreFocusAfterDeletion } from "../../../utils/accessibility/restoreFocusAfterDeletion";
+
 const ReplyDialog = lazy(() => import("../ReplyDialog"));
 
 interface TweetCardProps {
@@ -42,10 +47,17 @@ interface TweetCardProps {
 const TweetCard = ({ tweet }: TweetCardProps) => {
     const authUser = useAppSelector((state) => state.auth.user);
 
-    const navigate = useNavigate();
-
     const tweetOptionsMenuId = useId();
+    const tweetOptionsButtonId = useId();
     const deleteTweetDialogId = useId();
+
+    const tweetOptionsButtonRef = useRef<HTMLButtonElement>(null);
+    const cancelDeleteButtonRef = useRef<HTMLButtonElement>(null);
+    const shouldOpenDeleteDialogRef = useRef(false);
+
+    const tweetArticleRef = useRef<HTMLElement>(null);
+    const deleteDialogRef = useRef<HTMLDivElement>(null);
+    const deletionSucceededRef = useRef(false);
 
     const [replyDialogOpen, setReplyDialogOpen] = useState(false);
 
@@ -82,10 +94,6 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
 
     const formattedDate = formatDate(tweet.createdAt);
 
-    const handleProfileNavigation = (userId: string) => {
-        navigate(`/profile/${userId}`);
-    };
-
     const handleReplySuccess = () => {
         setIsSuccessSnackbarOpen(true);
     };
@@ -108,11 +116,33 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
     const handleDeleteTweet = async () => {
         if (isDeleting) return;
 
+        const article = tweetArticleRef.current;
+
+        const focusTarget = article
+            ? getFocusTargetAfterDeletion(article)
+            : null;
+
+        let cancelFocusRestoration: (() => void) | undefined;
+
         try {
+            deletionSucceededRef.current = true;
+
+            if (article) {
+                cancelFocusRestoration = restoreFocusAfterDeletion(
+                    article,
+                    focusTarget,
+                    deleteDialogRef.current,
+                );
+            }
+
             await deleteTweet(tweet.id).unwrap();
 
             setDeleteDialogOpen(false);
         } catch (error) {
+            deletionSucceededRef.current = false;
+
+            cancelFocusRestoration?.();
+
             console.error("Erro ao excluir publicação:", error);
 
             setIsDeleteErrorSnackbarOpen(true);
@@ -123,7 +153,10 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
         <>
             {/* Publicação e respostas */}
             <Box
+                ref={tweetArticleRef}
                 component="article"
+                data-tweet-id={tweet.id}
+                tabIndex={-1}
                 aria-label={`Publicação de ${tweet.author.name}`}
                 sx={{
                     display: "flex",
@@ -131,6 +164,12 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                     padding: 1.5,
                     borderBottom: 1,
                     borderColor: "divider",
+
+                    "&:focus": {
+                        outline: "2px solid",
+                        outlineColor: "primary.main",
+                        outlineOffset: -2,
+                    },
                 }}
             >
                 {/* Conteúdo da publicação */}
@@ -141,8 +180,9 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                     }}
                 >
                     <IconButton
+                        component={RouterLink}
+                        to={`/profile/${tweet.author.id}`}
                         aria-label={`Ver perfil de ${tweet.author.name}`}
-                        onClick={() => handleProfileNavigation(tweet.author.id)}
                         sx={{
                             alignSelf: "flex-start",
                             padding: 0,
@@ -158,6 +198,7 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                         <UserAvatar
                             src={tweet.author.imageUrl}
                             name={tweet.author.name}
+                            alt=""
                             sx={{
                                 width: 40,
                                 height: 40,
@@ -182,13 +223,10 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                             }}
                         >
                             <Link
-                                component="button"
-                                type="button"
+                                component={RouterLink}
+                                to={`/profile/${tweet.author.id}`}
                                 underline="hover"
                                 color="text.primary"
-                                onClick={() =>
-                                    handleProfileNavigation(tweet.author.id)
-                                }
                                 sx={{
                                     fontWeight: 700,
                                     fontSize: "0.875rem",
@@ -196,6 +234,13 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                     cursor: "pointer",
                                     maxWidth: "100%",
                                     overflowWrap: "anywhere",
+
+                                    "&:focus-visible": {
+                                        outline: "2px solid",
+                                        outlineColor: "primary.main",
+                                        outlineOffset: 2,
+                                        borderRadius: 0.5,
+                                    },
                                 }}
                             >
                                 {tweet.author.name}
@@ -211,13 +256,18 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                 }}
                             >
                                 <Link
-                                    component="button"
-                                    type="button"
+                                    component={RouterLink}
+                                    to={`/profile/${tweet.author.id}`}
                                     underline="hover"
                                     color="inherit"
-                                    onClick={() =>
-                                        handleProfileNavigation(tweet.author.id)
-                                    }
+                                    sx={{
+                                        "&:focus-visible": {
+                                            outline: "2px solid",
+                                            outlineColor: "primary.main",
+                                            outlineOffset: 2,
+                                            borderRadius: 0.5,
+                                        },
+                                    }}
                                 >
                                     @{tweet.author.username}
                                 </Link>
@@ -229,6 +279,8 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
 
                             {isAuthor && (
                                 <IconButton
+                                    ref={tweetOptionsButtonRef}
+                                    id={tweetOptionsButtonId}
                                     size="small"
                                     aria-label="Mais opções da publicação"
                                     aria-controls={
@@ -237,15 +289,24 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                             : undefined
                                     }
                                     aria-haspopup="menu"
-                                    aria-expanded={
-                                        isMenuOpen ? "true" : undefined
-                                    }
+                                    aria-expanded={isMenuOpen}
                                     onClick={(event) =>
                                         setMenuAnchorEl(event.currentTarget)
                                     }
-                                    sx={{ marginLeft: "auto" }}
+                                    sx={{
+                                        marginLeft: "auto",
+
+                                        "&.Mui-focusVisible": {
+                                            outline: "2px solid",
+                                            outlineColor: "primary.main",
+                                            outlineOffset: 2,
+                                        },
+                                    }}
                                 >
-                                    <MoreVertIcon fontSize="small" />
+                                    <MoreVertIcon
+                                        fontSize="small"
+                                        aria-hidden="true"
+                                    />
                                 </IconButton>
                             )}
                         </Box>
@@ -285,17 +346,30 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                 <IconButton
                                     size="small"
                                     aria-label="Responder ao tweet"
+                                    aria-haspopup="dialog"
                                     title="Responder"
                                     sx={{
                                         color: "text.secondary",
                                         width: 36,
                                         height: 36,
-                                        "&:hover": { color: "primary.main" },
+
+                                        "&:hover": {
+                                            color: "primary.main",
+                                        },
+
+                                        "&.Mui-focusVisible": {
+                                            outline: "2px solid",
+                                            outlineColor: "primary.main",
+                                            outlineOffset: 2,
+                                        },
                                     }}
                                     onClick={() => setReplyDialogOpen(true)}
                                     disabled={!authUser}
                                 >
-                                    <ChatBubbleOutlineIcon fontSize="small" />
+                                    <ChatBubbleOutlineIcon
+                                        fontSize="small"
+                                        aria-hidden="true"
+                                    />
                                 </IconButton>
 
                                 <Typography
@@ -303,6 +377,12 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                     color="text.secondary"
                                 >
                                     {tweet.replies.length}
+
+                                    <Box component="span" sx={visuallyHidden}>
+                                        {tweet.replies.length === 1
+                                            ? " resposta"
+                                            : " respostas"}
+                                    </Box>
                                 </Typography>
                             </Box>
 
@@ -316,38 +396,53 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                             >
                                 <Tooltip
                                     title={isLiked ? "Descurtir" : "Curtir"}
+                                    describeChild
                                 >
                                     <span>
                                         <IconButton
                                             size="small"
-                                            aria-label={
-                                                isLiked
-                                                    ? "Descurtir tweet"
-                                                    : "Curtir tweet"
-                                            }
-                                            title={
-                                                isLiked ? "Descurtir" : "Curtir"
-                                            }
+                                            aria-label="Curtir publicação"
                                             aria-pressed={isLiked}
+                                            aria-busy={isProcessingLike}
+                                            aria-disabled={
+                                                isProcessingLike || !authUser
+                                            }
                                             sx={{
                                                 color: isLiked
                                                     ? "error.main"
                                                     : "text.secondary",
                                                 width: 36,
                                                 height: 36,
+
                                                 "&:hover": {
                                                     color: "error.main",
                                                 },
+
+                                                "&.Mui-focusVisible": {
+                                                    outline: "2px solid",
+                                                    outlineColor:
+                                                        "primary.main",
+                                                    outlineOffset: 2,
+                                                },
+
+                                                '&[aria-disabled="true"]': {
+                                                    opacity: 0.5,
+                                                    cursor: "not-allowed",
+                                                },
                                             }}
-                                            disabled={
-                                                isProcessingLike || !authUser
-                                            }
+                                            disabled={!authUser}
                                             onClick={handleLike}
                                         >
                                             {isLiked ? (
-                                                <FavoriteIcon fontSize="small" />
+                                                <FavoriteIcon
+                                                    fontSize="small"
+                                                    aria-hidden="true"
+                                                />
                                             ) : (
-                                                <FavoriteBorderIcon fontSize="small" />
+                                                <FavoriteBorderIcon
+                                                    fontSize="small"
+                                                    aria-hidden="true"
+                                                />
                                             )}
                                         </IconButton>
                                     </span>
@@ -358,6 +453,12 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                     color="text.secondary"
                                 >
                                     {tweet.likes.length}
+
+                                    <Box component="span" sx={visuallyHidden}>
+                                        {tweet.likes.length === 1
+                                            ? " curtida"
+                                            : " curtidas"}
+                                    </Box>
                                 </Typography>
                             </Box>
                         </Box>
@@ -368,6 +469,8 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                 {tweet.replies.map((reply) => (
                     <Box
                         key={reply.id}
+                        component="article"
+                        aria-label={`Resposta de ${reply.author.name}`}
                         sx={{
                             display: "flex",
                             gap: 1,
@@ -379,10 +482,9 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                         }}
                     >
                         <IconButton
+                            component={RouterLink}
+                            to={`/profile/${reply.author.id}`}
                             aria-label={`Ver perfil de ${reply.author.name}`}
-                            onClick={() =>
-                                handleProfileNavigation(reply.author.id)
-                            }
                             sx={{
                                 alignSelf: "flex-start",
                                 padding: 0,
@@ -398,6 +500,7 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                             <UserAvatar
                                 src={reply.author.imageUrl}
                                 name={reply.author.name}
+                                alt=""
                                 sx={{
                                     width: 40,
                                     height: 40,
@@ -420,13 +523,10 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                 }}
                             >
                                 <Link
-                                    component="button"
-                                    type="button"
+                                    component={RouterLink}
+                                    to={`/profile/${reply.author.id}`}
                                     underline="hover"
                                     color="text.primary"
-                                    onClick={() =>
-                                        handleProfileNavigation(reply.author.id)
-                                    }
                                     sx={{
                                         fontWeight: 700,
                                         fontSize: "0.875rem",
@@ -434,6 +534,13 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                         cursor: "pointer",
                                         maxWidth: "100%",
                                         overflowWrap: "anywhere",
+
+                                        "&:focus-visible": {
+                                            outline: "2px solid",
+                                            outlineColor: "primary.main",
+                                            outlineOffset: 2,
+                                            borderRadius: 0.5,
+                                        },
                                     }}
                                 >
                                     {reply.author.name}
@@ -449,15 +556,18 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                                     }}
                                 >
                                     <Link
-                                        component="button"
-                                        type="button"
+                                        component={RouterLink}
+                                        to={`/profile/${reply.author.id}`}
                                         underline="hover"
                                         color="inherit"
-                                        onClick={() =>
-                                            handleProfileNavigation(
-                                                reply.author.id,
-                                            )
-                                        }
+                                        sx={{
+                                            "&:focus-visible": {
+                                                outline: "2px solid",
+                                                outlineColor: "primary.main",
+                                                outlineOffset: 2,
+                                                borderRadius: 0.5,
+                                            },
+                                        }}
                                     >
                                         @{reply.author.username}
                                     </Link>
@@ -486,10 +596,23 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
 
             {/* Menu de opções da publicação */}
             <Menu
-                id={tweetOptionsMenuId}
                 anchorEl={menuAnchorEl}
                 open={isMenuOpen}
                 onClose={() => setMenuAnchorEl(null)}
+                slotProps={{
+                    list: {
+                        id: tweetOptionsMenuId,
+                        "aria-labelledby": tweetOptionsButtonId,
+                    },
+                    transition: {
+                        onExited: () => {
+                            if (shouldOpenDeleteDialogRef.current) {
+                                shouldOpenDeleteDialogRef.current = false;
+                                setDeleteDialogOpen(true);
+                            }
+                        },
+                    },
+                }}
                 anchorOrigin={{
                     vertical: "bottom",
                     horizontal: "right",
@@ -501,10 +624,12 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
             >
                 <MenuItem
                     onClick={() => {
+                        shouldOpenDeleteDialogRef.current = true;
                         setMenuAnchorEl(null);
-                        setDeleteDialogOpen(true);
                     }}
-                    sx={{ color: "error.main" }}
+                    sx={{
+                        color: "error.main",
+                    }}
                 >
                     Excluir publicação
                 </MenuItem>
@@ -513,6 +638,7 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
             {/* Diálogo de confirmação de exclusão */}
             <Dialog
                 open={deleteDialogOpen}
+                disableRestoreFocus
                 onClose={() => {
                     if (!isDeleting) {
                         setDeleteDialogOpen(false);
@@ -520,6 +646,21 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
                 }}
                 aria-labelledby={`${deleteTweetDialogId}-title`}
                 aria-describedby={`${deleteTweetDialogId}-description`}
+                slotProps={{
+                    paper: {
+                        ref: deleteDialogRef,
+                    },
+                    transition: {
+                        onEntered: () => {
+                            cancelDeleteButtonRef.current?.focus();
+                        },
+                        onExited: () => {
+                            if (!deletionSucceededRef.current) {
+                                tweetOptionsButtonRef.current?.focus();
+                            }
+                        },
+                    },
+                }}
             >
                 <DialogTitle id={`${deleteTweetDialogId}-title`}>
                     Excluir publicação?
@@ -536,6 +677,7 @@ const TweetCard = ({ tweet }: TweetCardProps) => {
 
                 <DialogActions>
                     <Button
+                        ref={cancelDeleteButtonRef}
                         onClick={() => setDeleteDialogOpen(false)}
                         disabled={isDeleting}
                     >

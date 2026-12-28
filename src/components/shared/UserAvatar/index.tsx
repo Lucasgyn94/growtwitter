@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import Avatar from "@mui/material/Avatar";
@@ -12,6 +11,7 @@ interface UserAvatarProps extends Omit<AvatarProps, "src"> {
 const UserAvatar = ({
     src,
     name,
+    alt,
     children,
     ...avatarProps
 }: UserAvatarProps) => {
@@ -21,11 +21,17 @@ const UserAvatar = ({
     const imageSrc = src?.trim() || undefined;
     const accessibleName = name?.trim() || "Usuário";
 
+    // Permite personalizar o texto alternativo.
+    const alternativeText = alt ?? accessibleName;
+
+    // Identifica se o avatar possui finalidade decorativa.
+    const isDecorative = alternativeText === "";
+
     // Obtém a inicial do nome para utilizar como fallback.
     const initials = accessibleName.charAt(0).toUpperCase();
 
     // Evita tentar carregar novamente uma imagem que já falhou.
-    const shouldDisplayImage = imageSrc && failedSrc !== imageSrc;
+    const shouldDisplayImage = Boolean(imageSrc && failedSrc !== imageSrc);
 
     const handleImageError = () => {
         if (imageSrc) {
@@ -37,7 +43,10 @@ const UserAvatar = ({
         <Avatar
             {...avatarProps}
             src={shouldDisplayImage ? imageSrc : undefined}
-            alt={accessibleName}
+            alt={alternativeText}
+            aria-hidden={isDecorative ? true : undefined}
+            role={isDecorative ? undefined : "img"}
+            aria-label={isDecorative ? undefined : alternativeText}
             slotProps={{
                 img: {
                     onError: handleImageError,
