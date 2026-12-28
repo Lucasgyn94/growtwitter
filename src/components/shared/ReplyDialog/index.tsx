@@ -1,6 +1,10 @@
-import { useId, useState } from "react";
-
-import UserAvatar from "../UserAvatar";
+import {
+    useId,
+    useRef,
+    useState,
+    type ChangeEvent,
+    type FormEvent,
+} from "react";
 
 import {
     Alert,
@@ -9,19 +13,24 @@ import {
     CircularProgress,
     Dialog,
     DialogContent,
-    DialogTitle,
     Divider,
     IconButton,
     TextField,
     Typography,
 } from "@mui/material";
 
+import { visuallyHidden } from "@mui/utils";
+
 import CloseIcon from "@mui/icons-material/Close";
 
-import type { Tweet } from "../../../services/api/endpoints/tweetsApi";
+import UserAvatar from "../UserAvatar";
 
 import { useAppSelector } from "../../../app/store/hooks";
-import { useCreateReplyMutation } from "../../../services/api/endpoints/tweetsApi";
+
+import {
+    useCreateReplyMutation,
+    type Tweet,
+} from "../../../services/api/endpoints/tweetsApi";
 
 interface ReplyDialogProps {
     tweet: Tweet;
@@ -37,8 +46,11 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
     const authUser = useAppSelector((state) => state.auth.user);
 
     const replyDialogTitleId = useId();
+    const originalTweetTitleId = useId();
     const counterId = useId();
     const errorId = useId();
+
+    const contentInputRef = useRef<HTMLTextAreaElement>(null);
 
     const [content, setContent] = useState("");
     const [error, setError] = useState("");
@@ -55,12 +67,25 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
 
     const characterCount = content.length;
 
+    const remainingCharacters = MAX_LENGTH - characterCount;
+
+    const canSubmit = Boolean(
+        authUser && content.trim() && characterCount <= MAX_LENGTH,
+    );
+
     const counterColor =
         characterCount >= MAX_LENGTH
             ? "error.main"
             : characterCount >= WARNING_LENGTH
               ? "warning.main"
               : "text.secondary";
+
+    const characterAnnouncement =
+        remainingCharacters === 0
+            ? "Limite de 300 caracteres atingido."
+            : characterCount >= WARNING_LENGTH
+              ? "Restam 20 caracteres ou menos."
+              : "";
 
     const resetForm = () => {
         setContent("");
@@ -74,20 +99,19 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
         onClose();
     };
 
-    const handleSubmit = async () => {
-        if (!authUser || isLoading) return;
+    const handleContentChange = (
+        event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    ) => {
+        setContent(event.target.value.slice(0, MAX_LENGTH));
+        setError("");
+    };
+
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        if (!canSubmit || isLoading) return;
 
         const trimmedContent = content.trim();
-
-        if (!trimmedContent) {
-            setError("Digite uma resposta antes de publicar.");
-            return;
-        }
-
-        if (trimmedContent.length > MAX_LENGTH) {
-            setError("A resposta deve ter no máximo 300 caracteres.");
-            return;
-        }
 
         try {
             await createReply({
@@ -114,6 +138,11 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
             maxWidth={false}
             aria-labelledby={replyDialogTitleId}
             slotProps={{
+                transition: {
+                    onEntered: () => {
+                        contentInputRef.current?.focus();
+                    },
+                },
                 container: {
                     sx: {
                         alignItems: "flex-start",
@@ -142,7 +171,13 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                 },
             }}
         >
-            <DialogTitle
+            {/* Título acessível do diálogo */}
+            <Box component="h2" id={replyDialogTitleId} sx={visuallyHidden}>
+                Responder publicação
+            </Box>
+
+            {/* Cabeçalho do diálogo */}
+            <Box
                 sx={{
                     display: "flex",
                     alignItems: "center",
@@ -150,35 +185,28 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                     paddingY: 0.5,
                 }}
             >
-                <Box
-                    component="span"
-                    id={replyDialogTitleId}
-                    sx={{
-                        position: "absolute",
-                        width: "1px",
-                        height: "1px",
-                        padding: 0,
-                        margin: "-1px",
-                        overflow: "hidden",
-                        clip: "rect(0, 0, 0, 0)",
-                        whiteSpace: "nowrap",
-                        border: 0,
-                    }}
-                >
-                    Responder publicação
-                </Box>
-
                 <IconButton
                     onClick={handleClose}
-                    disabled={isLoading}
+                    aria-disabled={isLoading}
                     aria-label="Fechar janela de resposta"
                     sx={{
                         color: "text.primary",
+
+                        "&.Mui-focusVisible": {
+                            outline: "2px solid",
+                            outlineColor: "primary.main",
+                            outlineOffset: 2,
+                        },
+
+                        '&[aria-disabled="true"]': {
+                            opacity: 0.5,
+                            cursor: "not-allowed",
+                        },
                     }}
                 >
-                    <CloseIcon fontSize="small" />
+                    <CloseIcon fontSize="small" aria-hidden="true" />
                 </IconButton>
-            </DialogTitle>
+            </Box>
 
             <DialogContent
                 sx={{
@@ -189,6 +217,8 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
             >
                 {/* Publicação original */}
                 <Box
+                    component="article"
+                    aria-labelledby={originalTweetTitleId}
                     sx={{
                         display: "flex",
                         alignItems: "flex-start",
@@ -196,9 +226,18 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                         py: 1,
                     }}
                 >
+                    <Box
+                        component="h3"
+                        id={originalTweetTitleId}
+                        sx={visuallyHidden}
+                    >
+                        Publicação original de {tweet.author.name}
+                    </Box>
+
                     <UserAvatar
                         src={tweet.author.imageUrl}
                         name={tweet.author.name}
+                        alt=""
                         sx={{
                             width: 37,
                             height: 37,
@@ -243,12 +282,18 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                             </Typography>
 
                             <Typography
+                                component="time"
+                                dateTime={tweet.createdAt}
                                 sx={{
                                     fontSize: 13,
                                     color: "text.secondary",
                                 }}
                             >
-                                · {formattedDate(tweet.createdAt)}
+                                <Box component="span" aria-hidden="true">
+                                    ·{" "}
+                                </Box>
+
+                                {formattedDate(tweet.createdAt)}
                             </Typography>
                         </Box>
 
@@ -271,6 +316,9 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
 
                 {/* Formulário de resposta */}
                 <Box
+                    component="form"
+                    onSubmit={handleSubmit}
+                    aria-busy={isLoading}
                     sx={{
                         display: "flex",
                         alignItems: "flex-start",
@@ -281,6 +329,7 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                     <UserAvatar
                         src={authUser?.imageUrl}
                         name={authUser?.name}
+                        alt=""
                         sx={{
                             width: 37,
                             height: 37,
@@ -295,18 +344,14 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                         }}
                     >
                         <TextField
+                            inputRef={contentInputRef}
                             fullWidth
                             multiline
                             minRows={4}
                             maxRows={8}
                             placeholder="Postar sua resposta"
                             value={content}
-                            onChange={(event) => {
-                                setContent(
-                                    event.target.value.slice(0, MAX_LENGTH),
-                                );
-                                setError("");
-                            }}
+                            onChange={handleContentChange}
                             variant="standard"
                             slotProps={{
                                 input: {
@@ -316,6 +361,13 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                                         fontSize: 14,
                                         fontWeight: 500,
                                         lineHeight: 1.5,
+                                        borderRadius: 0.5,
+
+                                        "&.Mui-focused": {
+                                            outline: "2px solid",
+                                            outlineColor: "primary.main",
+                                            outlineOffset: 4,
+                                        },
                                     },
                                 },
                                 htmlInput: {
@@ -358,6 +410,7 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                                 gap: 1,
                             }}
                         >
+                            {/* Contador de caracteres acessível */}
                             <Typography
                                 id={counterId}
                                 variant="caption"
@@ -366,17 +419,22 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                                     fontVariantNumeric: "tabular-nums",
                                 }}
                             >
-                                {characterCount}/{MAX_LENGTH}
+                                <Box component="span" aria-hidden="true">
+                                    {characterCount}/{MAX_LENGTH}
+                                </Box>
+
+                                <Box component="span" sx={visuallyHidden}>
+                                    {characterCount} de {MAX_LENGTH} caracteres
+                                    utilizados.
+                                </Box>
                             </Typography>
 
                             <Button
+                                type="submit"
                                 variant="contained"
-                                onClick={handleSubmit}
-                                disabled={
-                                    isLoading || !content.trim() || !authUser
-                                }
+                                disabled={!canSubmit}
+                                aria-disabled={!canSubmit || isLoading}
                                 disableElevation
-                                aria-busy={isLoading}
                                 sx={{
                                     minHeight: 30,
                                     px: 2,
@@ -385,11 +443,23 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                                     textTransform: "none",
                                     fontSize: 12,
                                     fontWeight: 700,
+
+                                    "&.Mui-focusVisible": {
+                                        outline: "2px solid",
+                                        outlineColor: "primary.main",
+                                        outlineOffset: 2,
+                                    },
+
+                                    '&[aria-disabled="true"]:not(.Mui-disabled)':
+                                        {
+                                            opacity: 0.5,
+                                            cursor: "not-allowed",
+                                        },
                                 }}
                             >
                                 {isLoading ? (
                                     <Box
-                                        component="output"
+                                        component="span"
                                         sx={{
                                             display: "flex",
                                             alignItems: "center",
@@ -418,6 +488,16 @@ const ReplyDialog = ({ tweet, open, onClose, onSuccess }: ReplyDialogProps) => {
                             </Button>
                         </Box>
                     </Box>
+                </Box>
+
+                {/* Anúncios dos limites de caracteres */}
+                <Box component="output" aria-atomic="true" sx={visuallyHidden}>
+                    {characterAnnouncement}
+                </Box>
+
+                {/* Feedback de envio fora da região aria-busy */}
+                <Box component="output" aria-atomic="true" sx={visuallyHidden}>
+                    {isLoading ? "Publicando sua resposta." : ""}
                 </Box>
             </DialogContent>
         </Dialog>
