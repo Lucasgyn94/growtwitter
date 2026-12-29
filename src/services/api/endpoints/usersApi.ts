@@ -1,4 +1,3 @@
-
 import { api } from "../api";
 import type { Tweet } from "./tweetsApi";
 
@@ -92,10 +91,7 @@ export const usersApi = api.injectEndpoints({
             }),
 
             // Atualização otimista do cache.
-            async onQueryStarted(
-                { user },
-                { dispatch, queryFulfilled },
-            ) {
+            async onQueryStarted({ user }, { dispatch, queryFulfilled }) {
                 const patchResult = dispatch(
                     usersApi.util.updateQueryData(
                         "getFollowers",
@@ -124,6 +120,7 @@ export const usersApi = api.injectEndpoints({
                 result && !error
                     ? [
                           "Followers",
+                          "Feed",
                           { type: "UserProfile", id: userId },
                           { type: "UserProfile", id: currentUserId },
                       ]
@@ -138,19 +135,15 @@ export const usersApi = api.injectEndpoints({
             }),
 
             // Atualização otimista do cache.
-            async onQueryStarted(
-                { userId },
-                { dispatch, queryFulfilled },
-            ) {
+            async onQueryStarted({ userId }, { dispatch, queryFulfilled }) {
                 const patchResult = dispatch(
                     usersApi.util.updateQueryData(
                         "getFollowers",
                         undefined,
                         (draft) => {
-                            const followingIndex =
-                                draft.followings.findIndex(
-                                    (following) => following.id === userId,
-                                );
+                            const followingIndex = draft.followings.findIndex(
+                                (following) => following.id === userId,
+                            );
 
                             if (followingIndex !== -1) {
                                 draft.followings.splice(followingIndex, 1);
@@ -171,6 +164,7 @@ export const usersApi = api.injectEndpoints({
                 result && !error
                     ? [
                           "Followers",
+                          "Feed",
                           { type: "UserProfile", id: userId },
                           { type: "UserProfile", id: currentUserId },
                       ]
