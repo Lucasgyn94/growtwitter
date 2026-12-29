@@ -4,6 +4,13 @@ Projeto desenvolvido como trabalho final da formação Front-end com ReactJS da 
 
 O Growtwitter é uma aplicação web de interação social inspirada em plataformas de microblogging. A aplicação permite publicar mensagens, interagir com publicações, acompanhar outros usuários e visualizar conteúdos personalizados por meio da integração com uma API REST.
 
+## Demonstração
+
+A aplicação está disponível publicamente em produção:
+
+- [Acessar o Growtwitter](https://growtwitter-eta.vercel.app)
+- [Repositório do projeto](https://github.com/Lucasgyn94/growtwitter)
+
 ## Funcionalidades
 
 ### Autenticação
